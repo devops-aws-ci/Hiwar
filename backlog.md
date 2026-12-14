@@ -78,15 +78,15 @@ Toute la conception du modèle de messages part de cette exigence :
 | E3-2 | Parcourir les canaux publics, rejoindre / quitter | ✅ |
 | E3-3 | Membres d'un canal privé : ajout par un membre du canal | ✅ |
 | E3-4 | Sujet / description modifiables, archivage | ✅ |
-| E3-5 | Liste « mes canaux » avec compteur de non-lus | 🟡 |
+| E3-5 | Liste « mes canaux » avec compteur de non-lus | ✅ |
 
 ### E4 — Messages
 | ID | Item | Statut |
 |---|---|---|
-| E4-1 | Poster un message (texte, markdown léger) | ⬜ |
-| E4-2 | Historique paginé par curseur chronologique `(created_at, id)` | ⬜ |
-| E4-3 | Modifier son message (`edited_at`), supprimer (soft delete) | ⬜ |
-| E4-4 | Fils de discussion (threads) : réponses, `reply_count`, `last_reply_at` | ⬜ |
+| E4-1 | Poster un message (texte, markdown léger) | ✅ |
+| E4-2 | Historique paginé par curseur chronologique `(created_at, id)` | ✅ |
+| E4-3 | Modifier son message (`edited_at`), supprimer (soft delete) | ✅ |
+| E4-4 | Fils de discussion (threads) : réponses, `reply_count`, `last_reply_at` | ✅ |
 | E4-5 | Rendu : regroupement par auteur, séparateurs de jours JJ/MM/AAAA | ⬜ |
 | E4-6 | Badge « importé » + date d'origine sur les messages importés | ⬜ |
 
@@ -95,20 +95,20 @@ Toute la conception du modèle de messages part de cette exigence :
 |---|---|---|
 | E5-1 | Ouvrir (ou retrouver) une conversation 1-1 | 🟡 |
 | E5-2 | Conversation de groupe (2 à 8 personnes) | 🟡 |
-| E5-3 | Section « Messages directs » dans la barre latérale | ⬜ |
+| E5-3 | Section « Messages directs » dans la barre latérale | 🟡 |
 
 ### E6 — Réactions & mentions
 | ID | Item | Statut |
 |---|---|---|
-| E6-1 | Ajouter / retirer une réaction emoji (toggle) | ⬜ |
-| E6-2 | Mentions `@nom` mises en évidence | ⬜ |
+| E6-1 | Ajouter / retirer une réaction emoji (toggle) | ✅ |
+| E6-2 | Mentions `@nom` mises en évidence | 🟡 |
 | E6-3 | Compteur de mentions non lues | ⬜ |
 
 ### E7 — Non-lus & état de lecture
 | ID | Item | Statut |
 |---|---|---|
-| E7-1 | `last_read_at` par (canal, membre), marquer comme lu | ⬜ |
-| E7-2 | Compteur de non-lus par canal (basé sur l'horodatage) | ⬜ |
+| E7-1 | `last_read_at` par (canal, membre), marquer comme lu | ✅ |
+| E7-2 | Compteur de non-lus par canal (basé sur l'horodatage) | ✅ |
 
 ### E8 — Temps réel
 | ID | Item | Statut |
@@ -123,7 +123,7 @@ Toute la conception du modèle de messages part de cette exigence :
 ### E9 — Import d'historique (exigence utilisateur)
 | ID | Item | Statut |
 |---|---|---|
-| E9-1 | Modèle : `source`, `external_id`, `import_batch_id` sur les messages ; table `import_batches` | ⬜ |
+| E9-1 | Modèle : `source`, `external_id`, `import_batch_id` sur les messages ; table `import_batches` | ✅ |
 | E9-2 | Format JSON natif Hiwar (canaux → messages, threads, réactions, dates d'origine) | ⬜ |
 | E9-3 | Format CSV (une ligne = un message) | ⬜ |
 | E9-4 | Export Slack (.zip : `users.json`, `channels.json`, `<canal>/<jour>.json`) | ⬜ |
@@ -143,7 +143,7 @@ Toute la conception du modèle de messages part de cette exigence :
 ### E11 — Fichiers
 | ID | Item | Statut |
 |---|---|---|
-| E11-1 | Joindre des fichiers à un message (dossier `uploads/`, 10 Mo max) | ⬜ |
+| E11-1 | Joindre des fichiers à un message (dossier `uploads/`, 10 Mo max) | ✅ |
 | E11-2 | Aperçu des images dans le fil | ⬜ |
 
 ### E12 — Confort & administration (après MVP)
@@ -165,3 +165,4 @@ Toute la conception du modèle de messages part de cette exigence :
 | 2026-12-14 | Backlog | Rédaction du backlog et de la règle d'import. |
 | 2026-12-14 | E0 + E1 | Socle backend/frontend/ops/CI repris de tikka ; auth JWT, inscription (réclame un utilisateur importé), profil, mot de passe. |
 | 2026-12-14 | E2 + E3 | Workspaces (rôles, code d'invitation, #general auto), canaux publics/privés, archivage, DM côté API. Non-lus et UI à suivre. |
+| 2026-12-14 | E4/E6/E7/E11 | Messages (curseur chronologique created_at+id), fils, édition/suppression logique, réactions, mentions <@id>, non-lus horodatés (historique importé jamais non lu), pièces jointes. Modèle prêt pour l'import (source, external_id unique, import_batches). |

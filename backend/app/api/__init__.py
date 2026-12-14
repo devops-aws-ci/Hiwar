@@ -1,9 +1,10 @@
 """API router aggregation — every sub-router is mounted under /api."""
 from fastapi import APIRouter
 
-from app.api import auth, channels, workspaces
+from app.api import auth, channels, messages, workspaces
 
 api_router = APIRouter()
 api_router.include_router(auth.router, prefix="/auth", tags=["auth"])
 api_router.include_router(workspaces.router, prefix="/workspaces", tags=["workspaces"])
 api_router.include_router(channels.router, prefix="/channels", tags=["channels"])
+api_router.include_router(messages.router, prefix="/messages", tags=["messages"])

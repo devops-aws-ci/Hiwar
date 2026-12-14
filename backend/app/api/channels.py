@@ -1,10 +1,13 @@
 """Channel routes: details, settings, membership, read marker."""
-from fastapi import APIRouter, status
+from typing import Annotated
+
+from fastapi import APIRouter, Query, status
 
 from app.api.deps import CurrentUser, DbSession
 from app.schemas.auth import UserOut
 from app.schemas.channel import ChannelArchive, ChannelMembersAdd, ChannelOut, ChannelUpdate
-from app.services import channel_service
+from app.schemas.message import MessageCreate, MessageOut, MessagePage
+from app.services import channel_service, message_service
 
 router = APIRouter()
 
@@ -58,3 +61,31 @@ def add_channel_members(
 @router.post("/{channel_id}/read", status_code=status.HTTP_204_NO_CONTENT)
 def mark_channel_read(db: DbSession, user: CurrentUser, channel_id: int) -> None:
     channel_service.mark_read(db, channel_id, user)
+
+
+# --- Messages ----------------------------------------------------------------
+
+
+@router.get("/{channel_id}/messages", response_model=MessagePage)
+def list_messages(
+    db: DbSession,
+    user: CurrentUser,
+    channel_id: int,
+    before: str | None = None,
+    after: str | None = None,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+) -> MessagePage:
+    """Top-level messages in chronological order (latest page by default)."""
+    return message_service.list_messages(db, channel_id, user, before, after, limit)
+
+
+@router.post(
+    "/{channel_id}/messages", response_model=MessageOut, status_code=status.HTTP_201_CREATED
+)
+def post_message(
+    db: DbSession, user: CurrentUser, channel_id: int, payload: MessageCreate
+) -> MessageOut:
+    message = message_service.post_message(
+        db, channel_id, user, payload.content, attachment_ids=payload.attachment_ids
+    )
+    return message_service.serialize_one(db, message)

@@ -104,8 +104,10 @@ def _dm_users(db: Session, channel_ids: list[int]) -> dict[int, list[User]]:
 
 
 def unread_counts(db: Session, user_id: int, memberships: list[ChannelMember]) -> dict[int, int]:
-    """Unread top-level messages per channel (messages arrive in backlog E4)."""
-    return {}
+    """Unread top-level messages per channel (see message_service)."""
+    from app.services import message_service  # local import: avoids a cycle
+
+    return message_service.unread_counts(db, user_id, memberships)
 
 
 def serialize(db: Session, channels: Iterable[Channel], user: User) -> list[ChannelOut]:

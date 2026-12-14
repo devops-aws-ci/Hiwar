@@ -72,3 +72,9 @@ Tous les endpoints sont préfixés par `/api` et (sauf auth/health) exigent
 | POST | `/channels/{id}/join`, `/channels/{id}/leave` | Rejoindre / quitter |
 | GET / POST | `/channels/{id}/members` | Membres / ajouter (`{user_ids}`) |
 | POST | `/channels/{id}/read` | Marquer comme lu (`last_read_at = maintenant`) |
+| GET / POST | `/channels/{id}/messages` | Messages de premier niveau, ordre chronologique `(created_at, id)`, curseurs `before` / `after`, `limit` ≤ 200 / poster (`{content, attachment_ids}`) |
+| PATCH / DELETE | `/messages/{id}` | Modifier (auteur) / supprimer logiquement (auteur ou admin) |
+| GET | `/messages/{id}/thread` | Message parent + réponses du fil |
+| POST | `/messages/{id}/replies` | Répondre dans le fil |
+| POST | `/messages/{id}/reactions` | Ajouter / retirer une réaction (`{emoji}`, bascule) |
+| POST | `/workspaces/{id}/attachments` | Téléverser une pièce jointe (multipart `file`, 10 Mo max) |

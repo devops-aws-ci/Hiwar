@@ -1,9 +1,11 @@
 """Workspace routes: CRUD, invite code, members, channel listing, DMs."""
-from fastapi import APIRouter, status
+from fastapi import APIRouter, File, UploadFile, status
+from sqlalchemy.orm import Session
 
 from app.api.deps import CurrentUser, DbSession
 from app.models import WorkspaceMember, WorkspaceRole
 from app.schemas.channel import ChannelCreate, ChannelOut, DirectMessageOpen
+from app.schemas.message import AttachmentOut
 from app.schemas.workspace import (
     JoinWorkspacePayload,
     MemberAdd,
@@ -13,8 +15,7 @@ from app.schemas.workspace import (
     WorkspaceOut,
     WorkspaceUpdate,
 )
-from app.services import channel_service, workspace_service
-from sqlalchemy.orm import Session
+from app.services import attachment_service, channel_service, workspace_service
 
 router = APIRouter()
 
@@ -144,3 +145,22 @@ def open_direct_message(
     """Find or create the conversation with the given members."""
     channel = channel_service.open_direct(db, workspace_id, user, payload.user_ids)
     return channel_service.serialize_one(db, channel, user)
+
+
+# --- Attachments -------------------------------------------------------------
+
+
+@router.post(
+    "/{workspace_id}/attachments",
+    response_model=AttachmentOut,
+    status_code=status.HTTP_201_CREATED,
+)
+async def upload_attachment(
+    db: DbSession, user: CurrentUser, workspace_id: int, file: UploadFile = File(...)
+) -> AttachmentOut:
+    """Upload a file; pass its id in `attachment_ids` when posting the message."""
+    data = await file.read()
+    attachment = attachment_service.save_upload(
+        db, workspace_id, user, file.filename or "fichier", file.content_type, data
+    )
+    return attachment_service.to_out(attachment)

@@ -63,3 +63,65 @@
 | user_id | FK → users.id, CASCADE | |
 | joined_at | DATETIME | |
 | last_read_at | DATETIME NULL | **marqueur de lecture horodaté** : non lu ⇔ `message.created_at > last_read_at` (jamais un id : les messages importés ont des ids récents mais des dates anciennes) |
+
+### messages
+| Colonne | Type | Notes |
+|---|---|---|
+| id | INTEGER PK | **pas un ordre chronologique** (un message importé a un id récent et une date ancienne) |
+| channel_id | FK → channels.id, CASCADE | |
+| user_id | FK → users.id, CASCADE | auteur (éventuellement un utilisateur importé) |
+| parent_id | FK → messages.id, CASCADE, NULL | fil de discussion : toujours un message de premier niveau du même canal |
+| content | TEXT | mentions stockées en jetons `<@user_id>` |
+| created_at | DATETIME, index | **date d'origine** pour un message importé |
+| updated_at | DATETIME | dernière modification (d'origine pour un import) |
+| edited_at | DATETIME NULL | non NULL ⇔ message modifié (« (modifié) » dans l'UI) |
+| deleted_at | DATETIME NULL | suppression logique (le fil reste cohérent) |
+| reply_count | INTEGER | nombre de réponses non supprimées |
+| last_reply_at | DATETIME NULL | |
+| source | VARCHAR(16) | `native` / `imported` |
+| external_id | VARCHAR(255) NULL | identifiant d'origine (Slack `ts`, id CSV, empreinte) ; **UNIQUE(channel_id, external_id)** → import idempotent |
+| import_batch_id | FK → import_batches.id, SET NULL | lot d'import d'origine |
+
+Index `ix_messages_channel_chrono (channel_id, parent_id, created_at, id)` :
+pagination keyset chronologique (curseur = `created_at|id` en base64).
+
+Non-lus d'un canal = messages de premier niveau, non supprimés, d'un autre
+auteur, `source = native`, avec `created_at > coalesce(last_read_at, joined_at)`.
+L'historique importé n'est jamais compté comme non lu.
+
+### reactions
+| Colonne | Type | Notes |
+|---|---|---|
+| id | INTEGER PK | |
+| message_id | FK → messages.id, CASCADE | UNIQUE(message_id, user_id, emoji) |
+| user_id | FK → users.id, CASCADE | |
+| emoji | VARCHAR(64) | emoji unicode ou nom court importé (`:partyparrot:`) |
+| created_at | DATETIME | |
+
+### attachments
+| Colonne | Type | Notes |
+|---|---|---|
+| id | INTEGER PK | |
+| workspace_id | FK → workspaces.id, CASCADE | |
+| uploader_id | FK → users.id, SET NULL | |
+| message_id | FK → messages.id, CASCADE, NULL | NULL tant que le message n'est pas posté |
+| filename | VARCHAR(255) | nom d'origine |
+| stored_path | VARCHAR(255) UNIQUE | `<workspace_id>/<uuid><ext>` sous `uploads/` |
+| content_type | VARCHAR(127) | |
+| size | INTEGER | octets (10 Mo max) |
+| created_at | DATETIME | |
+
+### import_batches
+| Colonne | Type | Notes |
+|---|---|---|
+| id | INTEGER PK | |
+| workspace_id | FK → workspaces.id, CASCADE | |
+| created_by_id | FK → users.id, SET NULL | |
+| format | VARCHAR(16) | `hiwar_json` / `csv` / `slack_zip` |
+| filename | VARCHAR(255) NULL | |
+| status | VARCHAR(16) | `completed` / `failed` / `dry_run` |
+| stats_json | TEXT | compteurs (canaux/utilisateurs/messages créés, ignorés…) |
+| errors_json | TEXT | erreurs non bloquantes par enregistrement (liste plafonnée) |
+| oldest_message_at, newest_message_at | DATETIME NULL | bornes des dates d'origine du fichier |
+| created_at | DATETIME | date de l'import (affichée « importé le … ») |
+| finished_at | DATETIME NULL | |
