@@ -191,9 +191,9 @@ class _Importer:
             self.stats.channels_created += 1
         for key in participants:
             self._ensure_channel_member(channel, self.user_for(key).id)
-        if channel.kind == ChannelKind.private:
-            # The importing admin must be able to check the result.
-            self._ensure_channel_member(channel, self.actor.id)
+        # The importing admin joins every imported channel so the result
+        # shows up in their sidebar (and private channels stay checkable).
+        self._ensure_channel_member(channel, self.actor.id)
         return channel
 
     def _ensure_channel_member(self, channel: Channel, user_id: int) -> None:

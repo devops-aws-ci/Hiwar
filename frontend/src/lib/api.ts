@@ -1,5 +1,24 @@
 /** Typed API client: token injection, French error messages, JSON/form helpers. */
-import type { ProfileUpdatePayload, RegisterPayload, Token, User } from "@/types";
+import type {
+  Attachment,
+  Channel,
+  ChannelCreatePayload,
+  ChannelUpdatePayload,
+  ImportBatch,
+  ImportFormat,
+  Member,
+  Message,
+  MessagePage,
+  ProfileUpdatePayload,
+  RegisterPayload,
+  SearchFilters,
+  SearchResult,
+  Thread,
+  Token,
+  User,
+  Workspace,
+  WorkspaceRole,
+} from "@/types";
 
 export const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? "";
 const TOKEN_KEY = "hiwar_token";
@@ -105,4 +124,171 @@ export function changePassword(currentPassword: string, newPassword: string): Pr
     "/api/auth/me/password",
     jsonInit("POST", { current_password: currentPassword, new_password: newPassword }),
   );
+}
+
+// --- Workspaces ---------------------------------------------------------------
+
+export function fetchWorkspaces(): Promise<Workspace[]> {
+  return request<Workspace[]>("/api/workspaces");
+}
+
+export function createWorkspace(name: string, description?: string | null): Promise<Workspace> {
+  return request<Workspace>("/api/workspaces", jsonInit("POST", { name, description }));
+}
+
+export function joinWorkspace(code: string): Promise<Workspace> {
+  return request<Workspace>("/api/workspaces/join", jsonInit("POST", { code }));
+}
+
+export function updateWorkspace(
+  id: number,
+  payload: { name?: string; description?: string | null },
+): Promise<Workspace> {
+  return request<Workspace>(`/api/workspaces/${id}`, jsonInit("PATCH", payload));
+}
+
+export function regenerateInviteCode(id: number): Promise<Workspace> {
+  return request<Workspace>(`/api/workspaces/${id}/invite-code`, { method: "POST" });
+}
+
+export function fetchMembers(workspaceId: number): Promise<Member[]> {
+  return request<Member[]>(`/api/workspaces/${workspaceId}/members`);
+}
+
+export function addMember(workspaceId: number, email: string, role: WorkspaceRole): Promise<Member> {
+  return request<Member>(`/api/workspaces/${workspaceId}/members`, jsonInit("POST", { email, role }));
+}
+
+export function updateMemberRole(
+  workspaceId: number,
+  userId: number,
+  role: WorkspaceRole,
+): Promise<Member> {
+  return request<Member>(
+    `/api/workspaces/${workspaceId}/members/${userId}`,
+    jsonInit("PATCH", { role }),
+  );
+}
+
+export function removeMember(workspaceId: number, userId: number): Promise<void> {
+  return request<void>(`/api/workspaces/${workspaceId}/members/${userId}`, { method: "DELETE" });
+}
+
+// --- Channels -------------------------------------------------------------------
+
+export function fetchMyChannels(workspaceId: number): Promise<Channel[]> {
+  return request<Channel[]>(`/api/workspaces/${workspaceId}/channels`);
+}
+
+export function browseChannels(workspaceId: number): Promise<Channel[]> {
+  return request<Channel[]>(`/api/workspaces/${workspaceId}/channels/browse`);
+}
+
+export function createChannel(workspaceId: number, payload: ChannelCreatePayload): Promise<Channel> {
+  return request<Channel>(`/api/workspaces/${workspaceId}/channels`, jsonInit("POST", payload));
+}
+
+export function openDirectMessage(workspaceId: number, userIds: number[]): Promise<Channel> {
+  return request<Channel>(`/api/workspaces/${workspaceId}/dms`, jsonInit("POST", { user_ids: userIds }));
+}
+
+export function fetchChannel(channelId: number): Promise<Channel> {
+  return request<Channel>(`/api/channels/${channelId}`);
+}
+
+export function updateChannel(channelId: number, payload: ChannelUpdatePayload): Promise<Channel> {
+  return request<Channel>(`/api/channels/${channelId}`, jsonInit("PATCH", payload));
+}
+
+export function archiveChannel(channelId: number, archived: boolean): Promise<Channel> {
+  return request<Channel>(`/api/channels/${channelId}/archive`, jsonInit("POST", { archived }));
+}
+
+export function joinChannel(channelId: number): Promise<Channel> {
+  return request<Channel>(`/api/channels/${channelId}/join`, { method: "POST" });
+}
+
+export function leaveChannel(channelId: number): Promise<void> {
+  return request<void>(`/api/channels/${channelId}/leave`, { method: "POST" });
+}
+
+export function fetchChannelMembers(channelId: number): Promise<User[]> {
+  return request<User[]>(`/api/channels/${channelId}/members`);
+}
+
+export function addChannelMembers(channelId: number, userIds: number[]): Promise<Channel> {
+  return request<Channel>(`/api/channels/${channelId}/members`, jsonInit("POST", { user_ids: userIds }));
+}
+
+export function markChannelRead(channelId: number): Promise<void> {
+  return request<void>(`/api/channels/${channelId}/read`, { method: "POST" });
+}
+
+// --- Messages -------------------------------------------------------------------
+
+export function fetchMessages(
+  channelId: number,
+  params: { before?: string; after?: string; limit?: number } = {},
+): Promise<MessagePage> {
+  return request<MessagePage>(`/api/channels/${channelId}/messages${buildQuery(params)}`);
+}
+
+export function postMessage(channelId: number, content: string, attachmentIds: number[] = []): Promise<Message> {
+  return request<Message>(
+    `/api/channels/${channelId}/messages`,
+    jsonInit("POST", { content, attachment_ids: attachmentIds }),
+  );
+}
+
+export function editMessage(messageId: number, content: string): Promise<Message> {
+  return request<Message>(`/api/messages/${messageId}`, jsonInit("PATCH", { content }));
+}
+
+export function deleteMessage(messageId: number): Promise<Message> {
+  return request<Message>(`/api/messages/${messageId}`, { method: "DELETE" });
+}
+
+export function fetchThread(messageId: number): Promise<Thread> {
+  return request<Thread>(`/api/messages/${messageId}/thread`);
+}
+
+export function postReply(messageId: number, content: string, attachmentIds: number[] = []): Promise<Message> {
+  return request<Message>(
+    `/api/messages/${messageId}/replies`,
+    jsonInit("POST", { content, attachment_ids: attachmentIds }),
+  );
+}
+
+export function toggleReaction(messageId: number, emoji: string): Promise<Message> {
+  return request<Message>(`/api/messages/${messageId}/reactions`, jsonInit("POST", { emoji }));
+}
+
+export function uploadAttachment(workspaceId: number, file: File): Promise<Attachment> {
+  const form = new FormData();
+  form.append("file", file);
+  return request<Attachment>(`/api/workspaces/${workspaceId}/attachments`, { method: "POST", body: form });
+}
+
+// --- Search ---------------------------------------------------------------------
+
+export function searchMessages(workspaceId: number, filters: SearchFilters): Promise<SearchResult> {
+  return request<SearchResult>(`/api/workspaces/${workspaceId}/search${buildQuery({ ...filters })}`);
+}
+
+// --- History import -------------------------------------------------------------
+
+export function fetchImports(workspaceId: number): Promise<ImportBatch[]> {
+  return request<ImportBatch[]>(`/api/workspaces/${workspaceId}/imports`);
+}
+
+export function runImport(
+  workspaceId: number,
+  file: File,
+  options: { format?: ImportFormat; dryRun: boolean },
+): Promise<ImportBatch> {
+  const form = new FormData();
+  form.append("file", file);
+  if (options.format) form.append("format", options.format);
+  form.append("dry_run", String(options.dryRun));
+  return request<ImportBatch>(`/api/workspaces/${workspaceId}/imports`, { method: "POST", body: form });
 }

@@ -69,7 +69,7 @@ def test_native_json_import_keeps_original_dates(client, db, workspace, auth_hea
 
     channels = client.get(f"/api/workspaces/{workspace['id']}/channels", headers=auth_headers).json()
     phoenix = next(c for c in channels if c["name"] == "projet-phoenix")
-    assert phoenix["unread_count"] == 0
+    assert phoenix["unread_count"] == 0 and phoenix["is_member"]
     page = client.get(f"/api/channels/{phoenix['id']}/messages", headers=auth_headers).json()
     assert [i["content"] for i in page["items"]][1] == "Dernier message"
     first = page["items"][0]

@@ -1,0 +1,136 @@
+/** Workspace layout: workspace rail, sidebar, routed content (responsive). */
+import { useEffect, useState } from "react";
+import { NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
+import { LogOut, Menu, Plus, UserRound } from "lucide-react";
+import { Avatar } from "@/components/Avatar";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { FullPageSpinner } from "@/components/ui/spinner";
+import { ProfileDialog } from "@/components/workspace/ProfileDialog";
+import { Sidebar } from "@/components/workspace/Sidebar";
+import { useAuth } from "@/hooks/useAuth";
+import { WorkspaceProvider, useWorkspace } from "@/hooks/useWorkspace";
+import * as api from "@/lib/api";
+import { rememberWorkspace } from "@/lib/storage";
+import { cn } from "@/lib/utils";
+import type { Workspace } from "@/types";
+
+function WorkspaceRail({ current }: { current: number }) {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const { workspace } = useWorkspace();
+  const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
+  const [profileOpen, setProfileOpen] = useState(false);
+
+  useEffect(() => {
+    api.fetchWorkspaces().then(setWorkspaces).catch(() => setWorkspaces([]));
+  }, [workspace?.name]);
+
+  return (
+    <div className="flex w-16 shrink-0 flex-col items-center gap-2 bg-[hsl(300_55%_10%)] py-3">
+      {workspaces.map((w) => (
+        <NavLink
+          key={w.id}
+          to={`/w/${w.id}`}
+          title={w.name}
+          className={cn(
+            "flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 font-bold text-white transition hover:rounded-lg",
+            w.id === current && "ring-2 ring-white",
+          )}
+        >
+          {w.name.slice(0, 1).toUpperCase()}
+        </NavLink>
+      ))}
+      <NavLink to="/espaces/nouveau" title="Créer ou rejoindre un espace"
+        className="flex h-10 w-10 items-center justify-center rounded-xl text-white/70 hover:bg-white/10">
+        <Plus className="h-5 w-5" />
+      </NavLink>
+      <div className="flex-1" />
+      {user && (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button type="button" aria-label="Mon compte" className="rounded-md">
+              <Avatar user={user} />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent side="right" align="end">
+            <DropdownMenuLabel>
+              {user.display_name}
+              <p className="text-xs font-normal text-muted-foreground">{user.status_text ?? user.email}</p>
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={() => setProfileOpen(true)}><UserRound /> Mon profil</DropdownMenuItem>
+            <DropdownMenuItem
+              className="text-destructive focus:text-destructive"
+              onSelect={() => {
+                logout();
+                navigate("/login");
+              }}
+            >
+              <LogOut /> Déconnexion
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+      <ProfileDialog open={profileOpen} onOpenChange={setProfileOpen} />
+    </div>
+  );
+}
+
+function ShellContent({ workspaceId }: { workspaceId: number }) {
+  const { isLoading, error, workspace } = useWorkspace();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const location = useLocation();
+
+  useEffect(() => setMobileOpen(false), [location.pathname]);
+  useEffect(() => {
+    if (workspace) rememberWorkspace(workspace.id);
+  }, [workspace]);
+
+  return (
+    <div className="flex h-full">
+      <div className={cn("fixed inset-y-0 left-0 z-40 flex md:static md:flex", mobileOpen ? "flex" : "hidden")}>
+        <WorkspaceRail current={workspaceId} />
+        <Sidebar />
+      </div>
+      {mobileOpen && (
+        <button type="button" aria-label="Fermer le menu" className="fixed inset-0 z-30 bg-black/40 md:hidden"
+          onClick={() => setMobileOpen(false)} />
+      )}
+      <main className="flex min-w-0 flex-1 flex-col">
+        <div className="flex h-10 items-center border-b px-2 md:hidden">
+          <Button variant="ghost" size="icon" onClick={() => setMobileOpen(true)} aria-label="Ouvrir le menu">
+            <Menu />
+          </Button>
+          <span className="font-semibold">{workspace?.name}</span>
+        </div>
+        <div className="min-h-0 flex-1">
+          {isLoading && !workspace ? (
+            <FullPageSpinner />
+          ) : error ? (
+            <p className="p-6 text-sm text-destructive">{error}</p>
+          ) : (
+            <Outlet />
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}
+
+export function AppShell() {
+  const { workspaceId } = useParams();
+  const id = Number(workspaceId);
+  return (
+    <WorkspaceProvider key={id} workspaceId={id}>
+      <ShellContent workspaceId={id} />
+    </WorkspaceProvider>
+  );
+}

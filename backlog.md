@@ -87,21 +87,21 @@ Toute la conception du modèle de messages part de cette exigence :
 | E4-2 | Historique paginé par curseur chronologique `(created_at, id)` | ✅ |
 | E4-3 | Modifier son message (`edited_at`), supprimer (soft delete) | ✅ |
 | E4-4 | Fils de discussion (threads) : réponses, `reply_count`, `last_reply_at` | ✅ |
-| E4-5 | Rendu : regroupement par auteur, séparateurs de jours JJ/MM/AAAA | ⬜ |
-| E4-6 | Badge « importé » + date d'origine sur les messages importés | ⬜ |
+| E4-5 | Rendu : regroupement par auteur, séparateurs de jours JJ/MM/AAAA | ✅ |
+| E4-6 | Badge « importé » + date d'origine sur les messages importés | ✅ |
 
 ### E5 — Messages directs
 | ID | Item | Statut |
 |---|---|---|
-| E5-1 | Ouvrir (ou retrouver) une conversation 1-1 | 🟡 |
-| E5-2 | Conversation de groupe (2 à 8 personnes) | 🟡 |
-| E5-3 | Section « Messages directs » dans la barre latérale | 🟡 |
+| E5-1 | Ouvrir (ou retrouver) une conversation 1-1 | ✅ |
+| E5-2 | Conversation de groupe (2 à 8 personnes) | ✅ |
+| E5-3 | Section « Messages directs » dans la barre latérale | ✅ |
 
 ### E6 — Réactions & mentions
 | ID | Item | Statut |
 |---|---|---|
 | E6-1 | Ajouter / retirer une réaction emoji (toggle) | ✅ |
-| E6-2 | Mentions `@nom` mises en évidence | 🟡 |
+| E6-2 | Mentions `@nom` mises en évidence | ✅ |
 | E6-3 | Compteur de mentions non lues | ⬜ |
 
 ### E7 — Non-lus & état de lecture
@@ -115,7 +115,7 @@ Toute la conception du modèle de messages part de cette exigence :
 |---|---|---|
 | E8-1 | WebSocket authentifié `/api/ws?token=…` | ✅ |
 | E8-2 | Diffusion des événements `message.created/updated/deleted`, `reaction.updated`, `channel.updated` aux membres | ✅ |
-| E8-3 | Reconnexion automatique côté client | 🟡 |
+| E8-3 | Reconnexion automatique côté client | ✅ |
 | E8-4 | Indicateur « est en train d'écrire… » | ⬜ |
 | E8-5 | Présence (en ligne / absent) | ⬜ |
 | E8-6 | Bus inter-workers (Redis pub/sub) pour plusieurs workers uvicorn | ⏸️ |
@@ -130,7 +130,7 @@ Toute la conception du modèle de messages part de cette exigence :
 | E9-5 | Idempotence (réimport sans doublon), mode simulation (`dry_run`) | ✅ |
 | E9-6 | Création des auteurs inconnus (utilisateurs importés) et des canaux manquants | ✅ |
 | E9-7 | Journal des imports (compteurs, erreurs par ligne) — `GET /api/workspaces/{id}/imports` | ✅ |
-| E9-8 | Écran d'import (admin) : upload, simulation, résultat | ⬜ |
+| E9-8 | Écran d'import (admin) : upload, simulation, résultat | ✅ |
 | E9-9 | Script CLI `scripts/import_messages.py` pour les gros volumes | ✅ |
 | E9-10 | Import des pièces jointes d'un export Slack | ⬜ |
 
@@ -144,7 +144,7 @@ Toute la conception du modèle de messages part de cette exigence :
 | ID | Item | Statut |
 |---|---|---|
 | E11-1 | Joindre des fichiers à un message (dossier `uploads/`, 10 Mo max) | ✅ |
-| E11-2 | Aperçu des images dans le fil | ⬜ |
+| E11-2 | Aperçu des images dans le fil | ✅ |
 
 ### E12 — Confort & administration (après MVP)
 | ID | Item | Statut |
@@ -168,3 +168,4 @@ Toute la conception du modèle de messages part de cette exigence :
 | 2026-12-14 | E4/E6/E7/E11 | Messages (curseur chronologique created_at+id), fils, édition/suppression logique, réactions, mentions <@id>, non-lus horodatés (historique importé jamais non lu), pièces jointes. Modèle prêt pour l'import (source, external_id unique, import_batches). |
 | 2026-12-14 | E9 | Import d'historique : JSON natif, CSV, export Slack ; dates d'origine conservées, idempotent (external_id / empreinte), simulation, auteurs importés réclamables, journal, CLI, docs/IMPORT.md. Écran à suivre (E9-8). |
 | 2026-12-14 | E8 + E10 | WebSocket authentifié, diffusion des événements (isolation des canaux privés), routes d'upload/import synchrones pour ne pas bloquer la boucle ; recherche multi-termes avec filtres. |
+| 2026-12-14 | UI | Interface complète : rail des espaces, barre latérale avec non-lus temps réel, fil de messages (jours JJ/MM/AAAA, regroupement, badge importé + date d'origine), fils, réactions, mentions avec autocomplétion, pièces jointes, recherche, administration (membres, invitation, import avec simulation + journal). Parcours vérifié dans le navigateur (2 utilisateurs). |
