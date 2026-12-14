@@ -25,8 +25,21 @@ git reset --hard origin/main
 
 ######## Frontend
 cd /root/projects/hiwar/frontend
-npm ci
-npm run build
+mkdir -p /var/www/hiwar
+if [ -n "${FRONTEND_DIST_URL_B64:-}" ]; then
+  # Build fait par la CI GitHub (artefact publié sur S3, URL présignée) :
+  # aucun `npm run build` sur la petite instance (OOM killer).
+  echo "Récupération du build frontend produit par la CI"
+  FRONTEND_DIST_URL="$(printf '%s' "$FRONTEND_DIST_URL_B64" | base64 -d)"
+  curl -fsSL "$FRONTEND_DIST_URL" -o /tmp/hiwar-frontend-dist.tar.gz
+  rm -rf dist && mkdir -p dist
+  tar -xzf /tmp/hiwar-frontend-dist.tar.gz -C dist
+  rm -f /tmp/hiwar-frontend-dist.tar.gz
+else
+  echo "FRONTEND_DIST_URL_B64 non défini → build local du frontend"
+  npm ci
+  npm run build
+fi
 cp -r dist/* /var/www/hiwar/
 
 cp /root/projects/hiwar/ops/conf/hiwar.nginx.conf /etc/nginx/sites-available/hiwar

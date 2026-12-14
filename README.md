@@ -100,3 +100,29 @@ Le hub WebSocket vit en mémoire du processus : **un seul worker uvicorn**
 (voir `ops/conf/hiwar-server.service`). Un canal public notifie tous les
 membres de l'espace, un canal privé ou une conversation uniquement ses
 membres. Passage à plusieurs workers : bus pub/sub (backlog E8-6).
+
+## CI/CD (GitHub Actions — modèle tikka.io)
+
+`.github/workflows/ci-cd.yml`, à chaque push sur `main` (et sur les PR pour
+les tests) :
+
+1. **backend** : `alembic upgrade head` sur base vierge + `pytest`.
+2. **frontend** : `npm ci` + `npm run build` (type-check), `dist/` archivé en
+   artefact (aucun build sur l'EC2).
+3. **deploy** (push sur `main` uniquement, environnement `production`) :
+   artefact publié sur S3 (URL présignée), puis
+   `ops/PROD/update-last-version.sh` lancé sur l'EC2 via **SSM** (OIDC AWS,
+   pas de SSH), attente du résultat, smoke test `/api/health`.
+
+À configurer dans le dépôt GitHub (Settings → Secrets and variables → Actions) :
+
+| Nom | Type | Rôle |
+|---|---|---|
+| `AWS_DEPLOY_ROLE_ARN` | secret | rôle IAM assumé par OIDC (droits S3 + SSM) |
+| `DEPLOY_ARTIFACT_BUCKET` | secret | bucket S3 des artefacts frontend |
+| `EC2_INSTANCE_ID` | secret | instance cible (dépôt cloné dans `/root/projects/hiwar`) |
+| `HIWAR_PUBLIC_URL` | variable | URL publique pour le smoke test (optionnel) |
+
+Tant que les trois secrets sont absents, le job deploy est **ignoré avec un
+avertissement** (la CI reste verte). Premier déploiement : voir l'en-tête de
+`ops/PROD/update-last-version.sh` (clone, `/var/www/hiwar`, nginx, `.env`).
