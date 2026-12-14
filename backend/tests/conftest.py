@@ -118,3 +118,21 @@ def other_auth_headers(client) -> dict[str, str]:
 def third_auth_headers(client) -> dict[str, str]:
     """Authorization headers for Carol (third user)."""
     return _login(client, THIRD_EMAIL, THIRD_PASSWORD)
+
+
+@pytest.fixture()
+def workspace(client, auth_headers, other_auth_headers) -> dict:
+    """Workspace owned by Alice, Bob joined via the invite code."""
+    r = client.post("/api/workspaces", headers=auth_headers, json={"name": "Équipe Produit"})
+    assert r.status_code == 201, r.text
+    ws = r.json()
+    r = client.post("/api/workspaces/join", headers=other_auth_headers, json={"code": ws["invite_code"]})
+    assert r.status_code == 200, r.text
+    return ws
+
+
+@pytest.fixture()
+def general(client, auth_headers, workspace) -> dict:
+    """The #general channel of `workspace`."""
+    channels = client.get(f"/api/workspaces/{workspace['id']}/channels", headers=auth_headers).json()
+    return next(c for c in channels if c["name"] == "general")

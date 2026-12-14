@@ -1,0 +1,146 @@
+"""Workspace routes: CRUD, invite code, members, channel listing, DMs."""
+from fastapi import APIRouter, status
+
+from app.api.deps import CurrentUser, DbSession
+from app.models import WorkspaceMember, WorkspaceRole
+from app.schemas.channel import ChannelCreate, ChannelOut, DirectMessageOpen
+from app.schemas.workspace import (
+    JoinWorkspacePayload,
+    MemberAdd,
+    MemberOut,
+    MemberRoleUpdate,
+    WorkspaceCreate,
+    WorkspaceOut,
+    WorkspaceUpdate,
+)
+from app.services import channel_service, workspace_service
+from sqlalchemy.orm import Session
+
+router = APIRouter()
+
+
+def _out(db: Session, membership: WorkspaceMember) -> WorkspaceOut:
+    ws = membership.workspace
+    is_admin = membership.role in (WorkspaceRole.owner, WorkspaceRole.admin)
+    return WorkspaceOut(
+        id=ws.id,
+        name=ws.name,
+        slug=ws.slug,
+        description=ws.description,
+        created_at=ws.created_at,
+        role=membership.role,
+        member_count=workspace_service.member_count(db, ws.id),
+        invite_code=ws.invite_code if is_admin else None,
+    )
+
+
+@router.get("", response_model=list[WorkspaceOut])
+def list_workspaces(db: DbSession, user: CurrentUser) -> list[WorkspaceOut]:
+    return [_out(db, m) for _w, m in workspace_service.list_for_user(db, user)]
+
+
+@router.post("", response_model=WorkspaceOut, status_code=status.HTTP_201_CREATED)
+def create_workspace(db: DbSession, user: CurrentUser, payload: WorkspaceCreate) -> WorkspaceOut:
+    ws = workspace_service.create_workspace(db, user, payload.name, payload.description)
+    return _out(db, workspace_service.get_membership(db, ws.id, user))
+
+
+@router.post("/join", response_model=WorkspaceOut)
+def join_workspace(db: DbSession, user: CurrentUser, payload: JoinWorkspacePayload) -> WorkspaceOut:
+    _ws, membership = workspace_service.join_by_code(db, user, payload.code)
+    return _out(db, membership)
+
+
+@router.get("/{workspace_id}", response_model=WorkspaceOut)
+def get_workspace(db: DbSession, user: CurrentUser, workspace_id: int) -> WorkspaceOut:
+    return _out(db, workspace_service.get_membership(db, workspace_id, user))
+
+
+@router.patch("/{workspace_id}", response_model=WorkspaceOut)
+def update_workspace(
+    db: DbSession, user: CurrentUser, workspace_id: int, payload: WorkspaceUpdate
+) -> WorkspaceOut:
+    membership = workspace_service.get_membership(db, workspace_id, user)
+    workspace_service.update_workspace(
+        db, membership, payload.name, payload.description, payload.model_fields_set
+    )
+    return _out(db, membership)
+
+
+@router.post("/{workspace_id}/invite-code", response_model=WorkspaceOut)
+def regenerate_invite_code(db: DbSession, user: CurrentUser, workspace_id: int) -> WorkspaceOut:
+    membership = workspace_service.get_membership(db, workspace_id, user)
+    workspace_service.regenerate_invite_code(db, membership)
+    return _out(db, membership)
+
+
+# --- Members -----------------------------------------------------------------
+
+
+@router.get("/{workspace_id}/members", response_model=list[MemberOut])
+def list_members(db: DbSession, user: CurrentUser, workspace_id: int) -> list[MemberOut]:
+    workspace_service.get_membership(db, workspace_id, user)
+    return workspace_service.list_members(db, workspace_id)
+
+
+@router.post(
+    "/{workspace_id}/members", response_model=MemberOut, status_code=status.HTTP_201_CREATED
+)
+def add_member(
+    db: DbSession, user: CurrentUser, workspace_id: int, payload: MemberAdd
+) -> MemberOut:
+    membership = workspace_service.get_membership(db, workspace_id, user)
+    return workspace_service.add_member_by_email(db, membership, payload.email, payload.role)
+
+
+@router.patch("/{workspace_id}/members/{user_id}", response_model=MemberOut)
+def update_member_role(
+    db: DbSession, user: CurrentUser, workspace_id: int, user_id: int, payload: MemberRoleUpdate
+) -> MemberOut:
+    membership = workspace_service.get_membership(db, workspace_id, user)
+    return workspace_service.update_member_role(db, membership, user_id, payload.role)
+
+
+@router.delete("/{workspace_id}/members/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
+def remove_member(db: DbSession, user: CurrentUser, workspace_id: int, user_id: int) -> None:
+    membership = workspace_service.get_membership(db, workspace_id, user)
+    workspace_service.remove_member(db, membership, user_id)
+
+
+# --- Channels ----------------------------------------------------------------
+
+
+@router.get("/{workspace_id}/channels", response_model=list[ChannelOut])
+def list_my_channels(db: DbSession, user: CurrentUser, workspace_id: int) -> list[ChannelOut]:
+    """Sidebar: joined channels and direct conversations, with unread counts."""
+    workspace_service.get_membership(db, workspace_id, user)
+    return channel_service.serialize(db, channel_service.list_mine(db, workspace_id, user), user)
+
+
+@router.get("/{workspace_id}/channels/browse", response_model=list[ChannelOut])
+def browse_channels(
+    db: DbSession, user: CurrentUser, workspace_id: int, include_archived: bool = False
+) -> list[ChannelOut]:
+    workspace_service.get_membership(db, workspace_id, user)
+    channels = channel_service.browse_public(db, workspace_id, include_archived)
+    return channel_service.serialize(db, channels, user)
+
+
+@router.post(
+    "/{workspace_id}/channels", response_model=ChannelOut, status_code=status.HTTP_201_CREATED
+)
+def create_channel(
+    db: DbSession, user: CurrentUser, workspace_id: int, payload: ChannelCreate
+) -> ChannelOut:
+    membership = workspace_service.get_membership(db, workspace_id, user)
+    channel = channel_service.create_channel(db, membership, payload)
+    return channel_service.serialize_one(db, channel, user)
+
+
+@router.post("/{workspace_id}/dms", response_model=ChannelOut)
+def open_direct_message(
+    db: DbSession, user: CurrentUser, workspace_id: int, payload: DirectMessageOpen
+) -> ChannelOut:
+    """Find or create the conversation with the given members."""
+    channel = channel_service.open_direct(db, workspace_id, user, payload.user_ids)
+    return channel_service.serialize_one(db, channel, user)

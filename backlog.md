@@ -64,21 +64,21 @@ Toute la conception du modèle de messages part de cette exigence :
 ### E2 — Espaces de travail (workspaces) & membres
 | ID | Item | Statut |
 |---|---|---|
-| E2-1 | Créer / lister / consulter un espace de travail (slug unique) | ⬜ |
-| E2-2 | Rôles `owner` / `admin` / `member` ; contrôle d'accès par rôle | ⬜ |
-| E2-3 | Code d'invitation (rejoindre un espace via un code) | ⬜ |
-| E2-4 | Ajouter un membre par email (admin), liste des membres | ⬜ |
-| E2-5 | Canal `#general` créé automatiquement, tout nouveau membre y est ajouté | ⬜ |
-| E2-6 | Retirer un membre / changer son rôle | ⬜ |
+| E2-1 | Créer / lister / consulter un espace de travail (slug unique) | ✅ |
+| E2-2 | Rôles `owner` / `admin` / `member` ; contrôle d'accès par rôle | ✅ |
+| E2-3 | Code d'invitation (rejoindre un espace via un code) | ✅ |
+| E2-4 | Ajouter un membre par email (admin), liste des membres | ✅ |
+| E2-5 | Canal `#general` créé automatiquement, tout nouveau membre y est ajouté | ✅ |
+| E2-6 | Retirer un membre / changer son rôle | ✅ |
 
 ### E3 — Canaux
 | ID | Item | Statut |
 |---|---|---|
-| E3-1 | Créer un canal public ou privé (nom normalisé `a-z0-9-_`) | ⬜ |
-| E3-2 | Parcourir les canaux publics, rejoindre / quitter | ⬜ |
-| E3-3 | Membres d'un canal privé : ajout par un membre du canal | ⬜ |
-| E3-4 | Sujet / description modifiables, archivage | ⬜ |
-| E3-5 | Liste « mes canaux » avec compteur de non-lus | ⬜ |
+| E3-1 | Créer un canal public ou privé (nom normalisé `a-z0-9-_`) | ✅ |
+| E3-2 | Parcourir les canaux publics, rejoindre / quitter | ✅ |
+| E3-3 | Membres d'un canal privé : ajout par un membre du canal | ✅ |
+| E3-4 | Sujet / description modifiables, archivage | ✅ |
+| E3-5 | Liste « mes canaux » avec compteur de non-lus | 🟡 |
 
 ### E4 — Messages
 | ID | Item | Statut |
@@ -93,8 +93,8 @@ Toute la conception du modèle de messages part de cette exigence :
 ### E5 — Messages directs
 | ID | Item | Statut |
 |---|---|---|
-| E5-1 | Ouvrir (ou retrouver) une conversation 1-1 | ⬜ |
-| E5-2 | Conversation de groupe (2 à 8 personnes) | ⬜ |
+| E5-1 | Ouvrir (ou retrouver) une conversation 1-1 | 🟡 |
+| E5-2 | Conversation de groupe (2 à 8 personnes) | 🟡 |
 | E5-3 | Section « Messages directs » dans la barre latérale | ⬜ |
 
 ### E6 — Réactions & mentions
@@ -164,3 +164,4 @@ Toute la conception du modèle de messages part de cette exigence :
 |---|---|---|
 | 2026-12-14 | Backlog | Rédaction du backlog et de la règle d'import. |
 | 2026-12-14 | E0 + E1 | Socle backend/frontend/ops/CI repris de tikka ; auth JWT, inscription (réclame un utilisateur importé), profil, mot de passe. |
+| 2026-12-14 | E2 + E3 | Workspaces (rôles, code d'invitation, #general auto), canaux publics/privés, archivage, DM côté API. Non-lus et UI à suivre. |

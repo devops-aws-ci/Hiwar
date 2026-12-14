@@ -58,3 +58,17 @@ Tous les endpoints sont préfixés par `/api` et (sauf auth/health) exigent
 | GET | `/auth/me` | Profil courant |
 | PATCH | `/auth/me` | Mise à jour du profil |
 | POST | `/auth/me/password` | Changement de mot de passe |
+| GET / POST | `/workspaces` | Mes espaces / créer un espace (crée `#general`) |
+| POST | `/workspaces/join` | Rejoindre via code d'invitation |
+| GET / PATCH | `/workspaces/{id}` | Détail (code visible des admins) / modifier (admin) |
+| POST | `/workspaces/{id}/invite-code` | Régénérer le code (admin) |
+| GET / POST | `/workspaces/{id}/members` | Membres / ajouter par email (admin) |
+| PATCH / DELETE | `/workspaces/{id}/members/{user_id}` | Changer le rôle / retirer (ou quitter soi-même) |
+| GET / POST | `/workspaces/{id}/channels` | Mes canaux + conversations (barre latérale, non-lus) / créer un canal |
+| GET | `/workspaces/{id}/channels/browse` | Canaux publics de l'espace |
+| POST | `/workspaces/{id}/dms` | Ouvrir (ou retrouver) un message direct / de groupe |
+| GET / PATCH | `/channels/{id}` | Détail / sujet, description, nom |
+| POST | `/channels/{id}/archive` | Archiver / désarchiver (`{archived}`) |
+| POST | `/channels/{id}/join`, `/channels/{id}/leave` | Rejoindre / quitter |
+| GET / POST | `/channels/{id}/members` | Membres / ajouter (`{user_ids}`) |
+| POST | `/channels/{id}/read` | Marquer comme lu (`last_read_at = maintenant`) |
