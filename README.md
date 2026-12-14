@@ -45,6 +45,12 @@ ops/          nginx (WebSocket), systemd, script de redéploiement
 
 Modèle de données : [`backend/MODELE_DONNEES.md`](backend/MODELE_DONNEES.md).
 
+## Import d'historique
+
+Les anciens messages (JSON Hiwar, CSV, export Slack `.zip`) s'importent avec
+leurs **dates de création et de modification d'origine**, de façon idempotente
+et avec un mode simulation. Détails et formats : [`docs/IMPORT.md`](docs/IMPORT.md).
+
 ## Endpoints
 
 Tous les endpoints sont préfixés par `/api` et (sauf auth/health) exigent
@@ -78,3 +84,4 @@ Tous les endpoints sont préfixés par `/api` et (sauf auth/health) exigent
 | POST | `/messages/{id}/replies` | Répondre dans le fil |
 | POST | `/messages/{id}/reactions` | Ajouter / retirer une réaction (`{emoji}`, bascule) |
 | POST | `/workspaces/{id}/attachments` | Téléverser une pièce jointe (multipart `file`, 10 Mo max) |
+| GET / POST | `/workspaces/{id}/imports` | Journal des imports / **importer d'anciens messages** (admin ; multipart `file`, `format`, `dry_run`) — voir [`docs/IMPORT.md`](docs/IMPORT.md) |

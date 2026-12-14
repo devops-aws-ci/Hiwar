@@ -124,14 +124,14 @@ Toute la conception du modèle de messages part de cette exigence :
 | ID | Item | Statut |
 |---|---|---|
 | E9-1 | Modèle : `source`, `external_id`, `import_batch_id` sur les messages ; table `import_batches` | ✅ |
-| E9-2 | Format JSON natif Hiwar (canaux → messages, threads, réactions, dates d'origine) | ⬜ |
-| E9-3 | Format CSV (une ligne = un message) | ⬜ |
-| E9-4 | Export Slack (.zip : `users.json`, `channels.json`, `<canal>/<jour>.json`) | ⬜ |
-| E9-5 | Idempotence (réimport sans doublon), mode simulation (`dry_run`) | ⬜ |
-| E9-6 | Création des auteurs inconnus (utilisateurs importés) et des canaux manquants | ⬜ |
-| E9-7 | Journal des imports (compteurs, erreurs par ligne) — `GET /api/workspaces/{id}/imports` | ⬜ |
+| E9-2 | Format JSON natif Hiwar (canaux → messages, threads, réactions, dates d'origine) | ✅ |
+| E9-3 | Format CSV (une ligne = un message) | ✅ |
+| E9-4 | Export Slack (.zip : `users.json`, `channels.json`, `<canal>/<jour>.json`) | ✅ |
+| E9-5 | Idempotence (réimport sans doublon), mode simulation (`dry_run`) | ✅ |
+| E9-6 | Création des auteurs inconnus (utilisateurs importés) et des canaux manquants | ✅ |
+| E9-7 | Journal des imports (compteurs, erreurs par ligne) — `GET /api/workspaces/{id}/imports` | ✅ |
 | E9-8 | Écran d'import (admin) : upload, simulation, résultat | ⬜ |
-| E9-9 | Script CLI `scripts/import_messages.py` pour les gros volumes | ⬜ |
+| E9-9 | Script CLI `scripts/import_messages.py` pour les gros volumes | ✅ |
 | E9-10 | Import des pièces jointes d'un export Slack | ⬜ |
 
 ### E10 — Recherche
@@ -166,3 +166,4 @@ Toute la conception du modèle de messages part de cette exigence :
 | 2026-12-14 | E0 + E1 | Socle backend/frontend/ops/CI repris de tikka ; auth JWT, inscription (réclame un utilisateur importé), profil, mot de passe. |
 | 2026-12-14 | E2 + E3 | Workspaces (rôles, code d'invitation, #general auto), canaux publics/privés, archivage, DM côté API. Non-lus et UI à suivre. |
 | 2026-12-14 | E4/E6/E7/E11 | Messages (curseur chronologique created_at+id), fils, édition/suppression logique, réactions, mentions <@id>, non-lus horodatés (historique importé jamais non lu), pièces jointes. Modèle prêt pour l'import (source, external_id unique, import_batches). |
+| 2026-12-14 | E9 | Import d'historique : JSON natif, CSV, export Slack ; dates d'origine conservées, idempotent (external_id / empreinte), simulation, auteurs importés réclamables, journal, CLI, docs/IMPORT.md. Écran à suivre (E9-8). |

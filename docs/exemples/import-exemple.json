@@ -1,0 +1,59 @@
+{
+  "users": [
+    {
+      "key": "zoe",
+      "email": "zoe@exemple.fr",
+      "display_name": "Zoé",
+      "full_name": "Zoé Martin"
+    }
+  ],
+  "channels": [
+    {
+      "name": "projet-phoenix",
+      "kind": "public",
+      "topic": "Archive 2019",
+      "messages": [
+        {
+          "id": "m1",
+          "author": "zoe",
+          "content": "Lancement du projet, bienvenue <@paul@exemple.fr> !",
+          "created_at": "2019-03-04T09:15:00+01:00",
+          "updated_at": "2019-03-04T10:00:00Z",
+          "edited_at": "2019-03-04T10:00:00Z",
+          "reactions": [
+            {
+              "emoji": "🎉",
+              "users": [
+                "paul@exemple.fr"
+              ]
+            }
+          ],
+          "replies": [
+            {
+              "id": "m2",
+              "author": "paul@exemple.fr",
+              "author_name": "Paul",
+              "content": "Merci !",
+              "created_at": "2019-03-04T09:20:00Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "dm",
+      "members": [
+        "zoe",
+        "paul@exemple.fr"
+      ],
+      "messages": [
+        {
+          "id": "d1",
+          "author": "zoe",
+          "content": "Message privé",
+          "created_at": "04/03/2019 18:00"
+        }
+      ]
+    }
+  ]
+}

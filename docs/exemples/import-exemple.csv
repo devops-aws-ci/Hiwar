@@ -1,0 +1,3 @@
+channel;author_email;author_name;content;created_at;updated_at;edited_at;external_id;parent_external_id;channel_kind
+support;sam@exemple.fr;Sam;Ticket ouvert;15/06/2018 08:30;;;t1;;public
+support;lea@exemple.fr;Léa;Je regarde;15/06/2018 08:45;15/06/2018 09:00;15/06/2018 09:00;t2;t1;public

@@ -103,6 +103,9 @@ def add_member(
     db.add(membership)
     db.flush()
     _join_default_channels(db, workspace.id, user.id)
+    # Sessions run with autoflush=False: make the new channel memberships
+    # visible to the caller's next queries (e.g. the history importer).
+    db.flush()
     return membership
 
 
