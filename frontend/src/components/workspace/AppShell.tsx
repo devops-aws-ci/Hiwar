@@ -1,7 +1,8 @@
 /** Workspace layout: workspace rail, sidebar, routed content (responsive). */
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
-import { Check, LogOut, Menu, Monitor, Moon, Plus, Sun, UserRound } from "lucide-react";
+import { Bell, BellOff, Check, LogOut, Menu, Monitor, Moon, Plus, Sun, UserRound } from "lucide-react";
+import { toast } from "sonner";
 import { Avatar } from "@/components/Avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,6 +17,12 @@ import { FullPageSpinner } from "@/components/ui/spinner";
 import { ProfileDialog } from "@/components/workspace/ProfileDialog";
 import { Sidebar } from "@/components/workspace/Sidebar";
 import { useAuth } from "@/hooks/useAuth";
+import {
+  notificationsEnabled,
+  notificationsSupported,
+  setNotificationsEnabled,
+  useDesktopNotifications,
+} from "@/hooks/useDesktopNotifications";
 import { WorkspaceProvider, useWorkspace } from "@/hooks/useWorkspace";
 import * as api from "@/lib/api";
 import { getThemePreference, setThemePreference, type ThemePreference } from "@/lib/theme";
@@ -36,6 +43,14 @@ function WorkspaceRail({ current }: { current: number }) {
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [profileOpen, setProfileOpen] = useState(false);
   const [theme, setTheme] = useState<ThemePreference>(getThemePreference);
+  const [notify, setNotify] = useState(notificationsEnabled);
+
+  const toggleNotifications = async () => {
+    const enabled = await setNotificationsEnabled(!notify);
+    setNotify(enabled);
+    if (!notify && !enabled) toast.error("Notifications refusées par le navigateur.");
+    else toast.success(enabled ? "Notifications activées (messages directs et mentions)." : "Notifications désactivées.");
+  };
 
   useEffect(() => {
     api.fetchWorkspaces().then(setWorkspaces).catch(() => setWorkspaces([]));
@@ -75,6 +90,12 @@ function WorkspaceRail({ current }: { current: number }) {
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={() => setProfileOpen(true)}><UserRound /> Mon profil</DropdownMenuItem>
+            {notificationsSupported() && (
+              <DropdownMenuItem onSelect={() => void toggleNotifications()}>
+                {notify ? <BellOff /> : <Bell />}
+                {notify ? "Désactiver les notifications" : "Activer les notifications"}
+              </DropdownMenuItem>
+            )}
             <DropdownMenuSeparator />
             <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Thème</DropdownMenuLabel>
             {THEMES.map(({ value, label, icon: Icon }) => (
@@ -110,6 +131,7 @@ function WorkspaceRail({ current }: { current: number }) {
 function ShellContent({ workspaceId }: { workspaceId: number }) {
   const { isLoading, error, workspace } = useWorkspace();
   const [mobileOpen, setMobileOpen] = useState(false);
+  useDesktopNotifications();
   const location = useLocation();
 
   useEffect(() => setMobileOpen(false), [location.pathname]);
