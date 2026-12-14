@@ -32,6 +32,34 @@
     --sidebar-hover: 300 40% 22%;
   }
 
+  /* Dark theme (class strategy: <html class="dark">, see lib/theme.ts). */
+  .dark {
+    --background: 240 6% 11%;
+    --foreground: 240 5% 90%;
+    --card: 240 6% 13%;
+    --card-foreground: 240 5% 90%;
+    --primary: 300 45% 45%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 5% 18%;
+    --secondary-foreground: 240 5% 90%;
+    --muted: 240 5% 16%;
+    --muted-foreground: 240 5% 62%;
+    --accent: 205 40% 20%;
+    --accent-foreground: 205 80% 85%;
+    --destructive: 0 65% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 5% 22%;
+    --input: 240 5% 26%;
+    --ring: 205 85% 55%;
+
+    --sidebar: 300 30% 9%;
+    --sidebar-foreground: 300 10% 85%;
+    --sidebar-muted: 300 8% 58%;
+    --sidebar-active: 205 75% 38%;
+    --sidebar-hover: 300 25% 16%;
+    color-scheme: dark;
+  }
+
   * {
     @apply border-border;
   }
@@ -50,9 +78,9 @@
 @layer components {
   /* @mention highlight inside rendered messages. */
   .mention {
-    @apply rounded bg-sky-100 px-0.5 font-medium text-sky-800;
+    @apply rounded bg-sky-100 px-0.5 font-medium text-sky-800 dark:bg-sky-900/60 dark:text-sky-200;
   }
   .mention-self {
-    @apply bg-amber-100 text-amber-900;
+    @apply bg-amber-100 text-amber-900 dark:bg-amber-900/60 dark:text-amber-100;
   }
 }

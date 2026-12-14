@@ -1,7 +1,7 @@
 /** Workspace layout: workspace rail, sidebar, routed content (responsive). */
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
-import { LogOut, Menu, Plus, UserRound } from "lucide-react";
+import { Check, LogOut, Menu, Monitor, Moon, Plus, Sun, UserRound } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,9 +18,16 @@ import { Sidebar } from "@/components/workspace/Sidebar";
 import { useAuth } from "@/hooks/useAuth";
 import { WorkspaceProvider, useWorkspace } from "@/hooks/useWorkspace";
 import * as api from "@/lib/api";
+import { getThemePreference, setThemePreference, type ThemePreference } from "@/lib/theme";
 import { rememberWorkspace } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 import type { Workspace } from "@/types";
+
+const THEMES = [
+  { value: "light", label: "Clair", icon: Sun },
+  { value: "dark", label: "Sombre", icon: Moon },
+  { value: "system", label: "Système", icon: Monitor },
+] as const satisfies readonly { value: ThemePreference; label: string; icon: typeof Sun }[];
 
 function WorkspaceRail({ current }: { current: number }) {
   const { user, logout } = useAuth();
@@ -28,6 +35,7 @@ function WorkspaceRail({ current }: { current: number }) {
   const { workspace } = useWorkspace();
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [theme, setTheme] = useState<ThemePreference>(getThemePreference);
 
   useEffect(() => {
     api.fetchWorkspaces().then(setWorkspaces).catch(() => setWorkspaces([]));
@@ -67,6 +75,21 @@ function WorkspaceRail({ current }: { current: number }) {
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={() => setProfileOpen(true)}><UserRound /> Mon profil</DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Thème</DropdownMenuLabel>
+            {THEMES.map(({ value, label, icon: Icon }) => (
+              <DropdownMenuItem
+                key={value}
+                onSelect={() => {
+                  setThemePreference(value);
+                  setTheme(value);
+                }}
+              >
+                <Icon /> {label}
+                {theme === value && <Check className="ml-auto" />}
+              </DropdownMenuItem>
+            ))}
+            <DropdownMenuSeparator />
             <DropdownMenuItem
               className="text-destructive focus:text-destructive"
               onSelect={() => {

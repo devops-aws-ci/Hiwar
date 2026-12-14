@@ -34,7 +34,7 @@ function renderInline(text: string, keyPrefix: string, renderMention: MentionRen
           href={url}
           target="_blank"
           rel="noreferrer noopener"
-          className="text-sky-700 hover:underline"
+          className="text-sky-700 hover:underline dark:text-sky-400"
         >
           {url}
         </a>,

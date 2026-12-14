@@ -106,8 +106,8 @@ export function MessageItem({ message, compact, onOpenThread, onChanged, readOnl
       className={cn(
         "group relative flex gap-3 px-5 py-0.5 hover:bg-muted/60",
         !compact && "mt-2 pt-1.5",
-        message.mentions.includes(user?.id ?? -1) && "border-l-2 border-amber-400 bg-amber-50/60",
-        (isPinned || isSaved) && "bg-amber-50/40",
+        message.mentions.includes(user?.id ?? -1) && "border-l-2 border-amber-400 bg-amber-50/60 dark:bg-amber-950/40",
+        (isPinned || isSaved) && "bg-amber-50/40 dark:bg-amber-950/20",
       )}
     >
       <div className="w-9 shrink-0">
@@ -155,7 +155,7 @@ export function MessageItem({ message, compact, onOpenThread, onChanged, readOnl
             </time>
             {imported && (
               <span
-                className="inline-flex items-center gap-1 rounded bg-violet-100 px-1.5 text-[10px] font-medium text-violet-800"
+                className="inline-flex items-center gap-1 rounded bg-violet-100 px-1.5 text-[10px] font-medium text-violet-800 dark:bg-violet-900/60 dark:text-violet-200"
                 title={importTitle}
               >
                 <History className="h-3 w-3" /> importé
@@ -208,7 +208,7 @@ export function MessageItem({ message, compact, onOpenThread, onChanged, readOnl
                   onClick={() => react(reaction.emoji)}
                   className={cn(
                     "flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs",
-                    mine ? "border-sky-400 bg-sky-50 text-sky-800" : "bg-background hover:border-foreground/30",
+                    mine ? "border-sky-400 bg-sky-50 text-sky-800 dark:bg-sky-950 dark:text-sky-200" : "bg-background hover:border-foreground/30",
                   )}
                 >
                   <span className="text-sm">{reaction.emoji}</span>
@@ -223,7 +223,7 @@ export function MessageItem({ message, compact, onOpenThread, onChanged, readOnl
           <button
             type="button"
             onClick={() => onOpenThread(message)}
-            className="mt-1 flex items-center gap-2 rounded-md px-1 py-0.5 text-xs font-semibold text-sky-700 hover:bg-background"
+            className="mt-1 flex items-center gap-2 rounded-md px-1 py-0.5 text-xs font-semibold text-sky-700 hover:bg-background dark:text-sky-400"
           >
             <MessageSquareText className="h-3.5 w-3.5" />
             {message.reply_count} réponse{message.reply_count > 1 ? "s" : ""}

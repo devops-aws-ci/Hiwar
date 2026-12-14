@@ -135,7 +135,7 @@ export function AdminPage() {
                     <p className="font-medium">
                       {member.user.display_name} {self && <span className="text-muted-foreground">(vous)</span>}
                       {member.user.is_imported && (
-                        <span className="ml-2 rounded bg-violet-100 px-1.5 text-[10px] text-violet-800">
+                        <span className="ml-2 rounded bg-violet-100 px-1.5 text-[10px] text-violet-800 dark:bg-violet-900/60 dark:text-violet-200">
                           compte importé — en attente d'inscription
                         </span>
                       )}

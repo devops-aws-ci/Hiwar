@@ -25,9 +25,9 @@ const STATUS_LABELS: Record<ImportStatus, string> = {
 };
 
 const STATUS_CLASSES: Record<ImportStatus, string> = {
-  completed: "bg-emerald-100 text-emerald-800",
-  dry_run: "bg-sky-100 text-sky-800",
-  failed: "bg-red-100 text-red-800",
+  completed: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200",
+  dry_run: "bg-sky-100 text-sky-800 dark:bg-sky-900/60 dark:text-sky-200",
+  failed: "bg-red-100 text-red-800 dark:bg-red-900/60 dark:text-red-200",
 };
 
 const STAT_LABELS: Record<keyof ImportStats, string> = {
