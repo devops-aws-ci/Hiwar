@@ -21,7 +21,16 @@ import { channelTitle, dmPartners, isConversation, sortChannels } from "@/lib/ch
 import { cn } from "@/lib/utils";
 import type { Channel } from "@/types";
 
-function SidebarLink({ to, children, unread }: { to: string; children: ReactNode; unread?: number }) {
+interface SidebarLinkProps {
+  to: string;
+  children: ReactNode;
+  unread?: number;
+  mentions?: number;
+  /** Direct messages: every unread message is addressed to the user. */
+  urgent?: boolean;
+}
+
+function SidebarLink({ to, children, unread, mentions, urgent }: SidebarLinkProps) {
   return (
     <NavLink
       to={to}
@@ -37,8 +46,12 @@ function SidebarLink({ to, children, unread }: { to: string; children: ReactNode
       }
     >
       {children}
-      {unread ? (
-        <span className="ml-auto rounded-full bg-rose-600 px-1.5 text-xs font-bold text-white">{unread}</span>
+      {mentions ? (
+        <span className="ml-auto rounded-full bg-rose-600 px-1.5 text-xs font-bold text-white"
+          title={`${mentions} mention(s) non lue(s)`}>@{mentions}</span>
+      ) : unread ? (
+        <span className={cn("ml-auto rounded-full px-1.5 text-xs font-bold text-white",
+          urgent ? "bg-rose-600" : "bg-white/20")}>{unread}</span>
       ) : null}
     </NavLink>
   );
@@ -116,7 +129,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           }
         >
           {rooms.map((c) => (
-            <SidebarLink key={c.id} to={`${base}/c/${c.id}`} unread={c.unread_count}>
+            <SidebarLink key={c.id} to={`${base}/c/${c.id}`} unread={c.unread_count} mentions={c.mention_count}>
               {roomIcon(c)}
               <span className="truncate">{c.name}</span>
             </SidebarLink>
@@ -142,7 +155,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           {conversations.map((c) => {
             const partners = dmPartners(c, user?.id);
             return (
-              <SidebarLink key={c.id} to={`${base}/c/${c.id}`} unread={c.unread_count}>
+              <SidebarLink key={c.id} to={`${base}/c/${c.id}`} unread={c.unread_count} mentions={c.mention_count} urgent>
                 {partners[0] && <Avatar user={partners[0]} size="xs" />}
                 <span className="truncate">{channelTitle(c, user?.id)}</span>
               </SidebarLink>

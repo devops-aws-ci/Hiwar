@@ -38,6 +38,7 @@ class ChannelOut(BaseModel):
     member_count: int = 0
     is_member: bool = False
     unread_count: int = 0
+    mention_count: int = 0
     last_read_at: UtcDatetime | None = None
     # Participants of a direct conversation (empty for regular channels).
     dm_users: list[UserOut] = []

@@ -102,7 +102,7 @@ Toute la conception du modèle de messages part de cette exigence :
 |---|---|---|
 | E6-1 | Ajouter / retirer une réaction emoji (toggle) | ✅ |
 | E6-2 | Mentions `@nom` mises en évidence | ✅ |
-| E6-3 | Compteur de mentions non lues | ⬜ |
+| E6-3 | Compteur de mentions non lues | ✅ |
 
 ### E7 — Non-lus & état de lecture
 | ID | Item | Statut |
@@ -170,3 +170,4 @@ Toute la conception du modèle de messages part de cette exigence :
 | 2026-12-14 | E8 + E10 | WebSocket authentifié, diffusion des événements (isolation des canaux privés), routes d'upload/import synchrones pour ne pas bloquer la boucle ; recherche multi-termes avec filtres. |
 | 2026-12-14 | UI | Interface complète : rail des espaces, barre latérale avec non-lus temps réel, fil de messages (jours JJ/MM/AAAA, regroupement, badge importé + date d'origine), fils, réactions, mentions avec autocomplétion, pièces jointes, recherche, administration (membres, invitation, import avec simulation + journal). Parcours vérifié dans le navigateur (2 utilisateurs). |
 | 2026-12-14 | E12-4 | Export d'un canal au format JSON natif (GET /channels/{id}/export + bouton UI) ; aller-retour export → import vérifié par test (dates, fils, réactions, mentions). |
+| 2026-12-14 | E6-3 | Compteur de mentions non lues par canal (`mention_count`, fils inclus, même référence horodatée que les non-lus) ; badge @N dans la barre latérale, mis à jour en temps réel. |

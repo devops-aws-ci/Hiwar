@@ -164,3 +164,18 @@ def test_attachments(client, workspace, general, auth_headers, other_auth_header
     r = client.post(f"/api/channels/{general['id']}/messages", headers=auth_headers,
                     json={"content": "x", "attachment_ids": [att["id"]]})
     assert r.status_code == 422
+
+
+def test_unread_mention_counts(client, workspace, general, auth_headers, other_auth_headers):
+    bob = _me(client, other_auth_headers)
+    url = f"/api/workspaces/{workspace['id']}/channels"
+    parent = _post(client, auth_headers, general["id"], f"salut <@{bob['id']}>")
+    _post(client, auth_headers, general["id"], "sans mention")
+    client.post(f"/api/channels/{general['id']}/messages", headers=auth_headers,
+                json={"content": f"dans le fil <@{bob['id']}>", "parent_id": parent["id"]})
+    bob_view = {c["id"]: c for c in client.get(url, headers=other_auth_headers).json()}
+    assert bob_view[general["id"]]["mention_count"] == 2
+    assert bob_view[general["id"]]["unread_count"] == 3
+    client.post(f"/api/channels/{general['id']}/read", headers=other_auth_headers)
+    bob_view = {c["id"]: c for c in client.get(url, headers=other_auth_headers).json()}
+    assert bob_view[general["id"]]["mention_count"] == 0

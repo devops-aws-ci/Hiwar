@@ -101,7 +101,7 @@ export function WorkspaceProvider({
 
   const markRead = useCallback((channelId: number) => {
     setChannels((current) =>
-      current.map((c) => (c.id === channelId ? { ...c, unread_count: 0 } : c)),
+      current.map((c) => (c.id === channelId ? { ...c, unread_count: 0, mention_count: 0 } : c)),
     );
   }, []);
 
@@ -112,10 +112,19 @@ export function WorkspaceProvider({
         const message = event.message;
         const isOwn = message.user.id === user?.id;
         const isActive = activeRef.current === event.channel_id;
-        if (message.parent_id === null && !isOwn && !isActive && message.source === "native") {
+        if (isOwn || isActive || message.source !== "native") break;
+        const countsAsUnread = message.parent_id === null;
+        const mentionsMe = user !== null && message.content.includes(`<@${user.id}>`);
+        if (countsAsUnread || mentionsMe) {
           setChannels((current) =>
             current.map((c) =>
-              c.id === event.channel_id ? { ...c, unread_count: c.unread_count + 1 } : c,
+              c.id === event.channel_id
+                ? {
+                    ...c,
+                    unread_count: c.unread_count + (countsAsUnread ? 1 : 0),
+                    mention_count: c.mention_count + (mentionsMe ? 1 : 0),
+                  }
+                : c,
             ),
           );
         }

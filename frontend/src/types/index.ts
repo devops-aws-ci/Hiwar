@@ -68,6 +68,8 @@ export interface Channel {
   member_count: number;
   is_member: boolean;
   unread_count: number;
+  /** Unread messages (thread replies included) that mention the current user. */
+  mention_count: number;
   last_read_at: string | null;
   dm_users: User[];
 }

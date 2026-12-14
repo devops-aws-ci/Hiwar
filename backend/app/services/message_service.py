@@ -353,3 +353,32 @@ def unread_counts(db: Session, user_id: int, memberships: list[ChannelMember]) -
         .group_by(Message.channel_id)
     ).all()
     return {cid: n for cid, n in rows}
+
+
+def mention_counts(db: Session, user_id: int, memberships: list[ChannelMember]) -> dict[int, int]:
+    """Unread messages (thread replies included) that mention the user, per channel.
+
+    Same timestamp reference as unread_counts; matches the stored `<@id>`
+    token (the trailing `>` prevents `<@1>` from matching `<@12>`).
+    """
+    if not memberships:
+        return {}
+    conditions = [
+        and_(
+            Message.channel_id == m.channel_id,
+            Message.created_at > (m.last_read_at or m.joined_at),
+        )
+        for m in memberships
+    ]
+    rows = db.execute(
+        select(Message.channel_id, func.count())
+        .where(
+            Message.deleted_at.is_(None),
+            Message.user_id != user_id,
+            Message.source == MessageSource.native,
+            Message.content.contains(f"<@{user_id}>", autoescape=True),
+            or_(*conditions),
+        )
+        .group_by(Message.channel_id)
+    ).all()
+    return {cid: n for cid, n in rows}

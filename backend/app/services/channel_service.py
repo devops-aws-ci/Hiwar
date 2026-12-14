@@ -110,6 +110,13 @@ def unread_counts(db: Session, user_id: int, memberships: list[ChannelMember]) -
     return message_service.unread_counts(db, user_id, memberships)
 
 
+def mention_counts(db: Session, user_id: int, memberships: list[ChannelMember]) -> dict[int, int]:
+    """Unread mentions of the user per channel (see message_service)."""
+    from app.services import message_service  # local import: avoids a cycle
+
+    return message_service.mention_counts(db, user_id, memberships)
+
+
 def serialize(db: Session, channels: Iterable[Channel], user: User) -> list[ChannelOut]:
     """Build ChannelOut objects with counts, membership and DM participants."""
     channels = list(channels)
@@ -124,6 +131,7 @@ def serialize(db: Session, channels: Iterable[Channel], user: User) -> list[Chan
         ).all()
     } if ids else {}
     unread = unread_counts(db, user.id, list(memberships.values()))
+    mentions = mention_counts(db, user.id, list(memberships.values()))
     dm_ids = [c.id for c in channels if c.is_conversation]
     dm_users = _dm_users(db, dm_ids)
 
@@ -135,6 +143,7 @@ def serialize(db: Session, channels: Iterable[Channel], user: User) -> list[Chan
         out.is_member = membership is not None
         out.last_read_at = membership.last_read_at if membership else None
         out.unread_count = unread.get(c.id, 0)
+        out.mention_count = mentions.get(c.id, 0)
         out.dm_users = [UserOut.model_validate(u) for u in dm_users.get(c.id, [])]
         result.append(out)
     return result
