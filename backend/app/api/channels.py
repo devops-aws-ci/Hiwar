@@ -4,10 +4,11 @@ from typing import Annotated
 from fastapi import APIRouter, Query, status
 
 from app.api.deps import CurrentUser, DbSession
+from app.models import Channel
 from app.schemas.auth import UserOut
 from app.schemas.channel import ChannelArchive, ChannelMembersAdd, ChannelOut, ChannelUpdate
 from app.schemas.message import MessageCreate, MessageOut, MessagePage
-from app.services import channel_service, message_service
+from app.services import channel_service, events, message_service
 
 router = APIRouter()
 
@@ -23,6 +24,7 @@ def update_channel(
     db: DbSession, user: CurrentUser, channel_id: int, payload: ChannelUpdate
 ) -> ChannelOut:
     channel = channel_service.update_channel(db, channel_id, user, payload)
+    events.channel_changed(db, channel)
     return channel_service.serialize_one(db, channel, user)
 
 
@@ -31,18 +33,23 @@ def archive_channel(
     db: DbSession, user: CurrentUser, channel_id: int, payload: ChannelArchive
 ) -> ChannelOut:
     channel = channel_service.set_archived(db, channel_id, user, payload.archived)
+    events.channel_changed(db, channel)
     return channel_service.serialize_one(db, channel, user)
 
 
 @router.post("/{channel_id}/join", response_model=ChannelOut)
 def join_channel(db: DbSession, user: CurrentUser, channel_id: int) -> ChannelOut:
     channel = channel_service.join(db, channel_id, user)
+    events.channel_changed(db, channel, {user.id})
     return channel_service.serialize_one(db, channel, user)
 
 
 @router.post("/{channel_id}/leave", status_code=status.HTTP_204_NO_CONTENT)
 def leave_channel(db: DbSession, user: CurrentUser, channel_id: int) -> None:
     channel_service.leave(db, channel_id, user)
+    channel = db.get(Channel, channel_id)
+    if channel is not None:
+        events.channel_changed(db, channel, {user.id})
 
 
 @router.get("/{channel_id}/members", response_model=list[UserOut])
@@ -55,12 +62,15 @@ def add_channel_members(
     db: DbSession, user: CurrentUser, channel_id: int, payload: ChannelMembersAdd
 ) -> ChannelOut:
     channel = channel_service.add_members(db, channel_id, user, payload.user_ids)
+    events.channel_changed(db, channel)
     return channel_service.serialize_one(db, channel, user)
 
 
 @router.post("/{channel_id}/read", status_code=status.HTTP_204_NO_CONTENT)
 def mark_channel_read(db: DbSession, user: CurrentUser, channel_id: int) -> None:
-    channel_service.mark_read(db, channel_id, user)
+    membership = channel_service.mark_read(db, channel_id, user)
+    channel, _ = channel_service.get_readable(db, membership.channel_id, user)
+    events.channel_read(user.id, channel.workspace_id, channel.id)
 
 
 # --- Messages ----------------------------------------------------------------
@@ -88,4 +98,6 @@ def post_message(
     message = message_service.post_message(
         db, channel_id, user, payload.content, attachment_ids=payload.attachment_ids
     )
-    return message_service.serialize_one(db, message)
+    out = message_service.serialize_one(db, message)
+    events.message_event(db, "message.created", out)
+    return out

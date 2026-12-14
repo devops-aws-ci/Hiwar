@@ -113,9 +113,9 @@ Toute la conception du modèle de messages part de cette exigence :
 ### E8 — Temps réel
 | ID | Item | Statut |
 |---|---|---|
-| E8-1 | WebSocket authentifié `/api/ws?token=…` | ⬜ |
-| E8-2 | Diffusion des événements `message.created/updated/deleted`, `reaction.updated`, `channel.updated` aux membres | ⬜ |
-| E8-3 | Reconnexion automatique côté client | ⬜ |
+| E8-1 | WebSocket authentifié `/api/ws?token=…` | ✅ |
+| E8-2 | Diffusion des événements `message.created/updated/deleted`, `reaction.updated`, `channel.updated` aux membres | ✅ |
+| E8-3 | Reconnexion automatique côté client | 🟡 |
 | E8-4 | Indicateur « est en train d'écrire… » | ⬜ |
 | E8-5 | Présence (en ligne / absent) | ⬜ |
 | E8-6 | Bus inter-workers (Redis pub/sub) pour plusieurs workers uvicorn | ⏸️ |
@@ -137,7 +137,7 @@ Toute la conception du modèle de messages part de cette exigence :
 ### E10 — Recherche
 | ID | Item | Statut |
 |---|---|---|
-| E10-1 | Recherche plein texte dans les canaux accessibles (filtres canal, auteur, dates) | ⬜ |
+| E10-1 | Recherche plein texte dans les canaux accessibles (filtres canal, auteur, dates) | ✅ |
 | E10-2 | Index FTS5 SQLite | ⬜ |
 
 ### E11 — Fichiers
@@ -167,3 +167,4 @@ Toute la conception du modèle de messages part de cette exigence :
 | 2026-12-14 | E2 + E3 | Workspaces (rôles, code d'invitation, #general auto), canaux publics/privés, archivage, DM côté API. Non-lus et UI à suivre. |
 | 2026-12-14 | E4/E6/E7/E11 | Messages (curseur chronologique created_at+id), fils, édition/suppression logique, réactions, mentions <@id>, non-lus horodatés (historique importé jamais non lu), pièces jointes. Modèle prêt pour l'import (source, external_id unique, import_batches). |
 | 2026-12-14 | E9 | Import d'historique : JSON natif, CSV, export Slack ; dates d'origine conservées, idempotent (external_id / empreinte), simulation, auteurs importés réclamables, journal, CLI, docs/IMPORT.md. Écran à suivre (E9-8). |
+| 2026-12-14 | E8 + E10 | WebSocket authentifié, diffusion des événements (isolation des canaux privés), routes d'upload/import synchrones pour ne pas bloquer la boucle ; recherche multi-termes avec filtres. |

@@ -85,3 +85,12 @@ Tous les endpoints sont préfixés par `/api` et (sauf auth/health) exigent
 | POST | `/messages/{id}/reactions` | Ajouter / retirer une réaction (`{emoji}`, bascule) |
 | POST | `/workspaces/{id}/attachments` | Téléverser une pièce jointe (multipart `file`, 10 Mo max) |
 | GET / POST | `/workspaces/{id}/imports` | Journal des imports / **importer d'anciens messages** (admin ; multipart `file`, `format`, `dry_run`) — voir [`docs/IMPORT.md`](docs/IMPORT.md) |
+| GET | `/workspaces/{id}/search` | Recherche (`q` : tous les mots, + `channel_id`, `author_id`, `date_from`, `date_to`, `limit`, `offset`) dans les canaux lisibles |
+| WS | `/ws?token=<jwt>` | Flux temps réel : `message.created/updated/deleted`, `reaction.updated`, `channel.updated`, `channel.read`, `workspace.updated` ; `ping` → `pong` |
+
+### Temps réel
+
+Le hub WebSocket vit en mémoire du processus : **un seul worker uvicorn**
+(voir `ops/conf/hiwar-server.service`). Un canal public notifie tous les
+membres de l'espace, un canal privé ou une conversation uniquement ses
+membres. Passage à plusieurs workers : bus pub/sub (backlog E8-6).

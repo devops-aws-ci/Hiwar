@@ -6,7 +6,8 @@ from fastapi import APIRouter, File, Form, UploadFile, status
 from app.api.deps import CurrentUser, DbSession
 from app.models import ImportFormat
 from app.schemas.imports import ImportBatchOut
-from app.services import import_service, workspace_service
+from app.models import ImportStatus
+from app.services import events, import_service, workspace_service
 
 router = APIRouter()
 
@@ -24,7 +25,7 @@ def list_imports(db: DbSession, user: CurrentUser, workspace_id: int) -> list[Im
     response_model=ImportBatchOut,
     status_code=status.HTTP_201_CREATED,
 )
-async def create_import(
+def create_import(
     db: DbSession,
     user: CurrentUser,
     workspace_id: int,
@@ -36,9 +37,13 @@ async def create_import(
 
     Original creation/modification dates are preserved; re-importing the
     same file is a no-op. `dry_run=true` returns the counters without
-    writing anything.
+    writing anything. Sync route on purpose: a long import runs in the
+    threadpool instead of blocking the event loop (WebSockets).
     """
     membership = workspace_service.get_membership(db, workspace_id, user)
     workspace_service.require_admin(membership)
-    data = await file.read()
-    return import_service.run_import(db, membership, data, file.filename, format, dry_run)
+    data = file.file.read()
+    batch = import_service.run_import(db, membership, data, file.filename, format, dry_run)
+    if batch.status == ImportStatus.completed:
+        events.workspace_changed(db, workspace_id)
+    return batch
