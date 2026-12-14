@@ -127,6 +127,10 @@ les tests) :
 | `EC2_INSTANCE_ID` | secret | instance cible (dépôt cloné dans `/root/projects/hiwar`) |
 | `HIWAR_PUBLIC_URL` | variable | URL publique pour le smoke test (optionnel) |
 
+Au premier déploiement, le script crée `backend/.env` avec une **clé JWT
+aléatoire** et un mot de passe admin aléatoire (`admin@hiwar.app`, lisible
+en root dans `/root/hiwar-admin-password.txt`) : jamais les valeurs de dev.
+
 Tant que les trois secrets sont absents, le job deploy est **ignoré avec un
 avertissement** (la CI reste verte). Premier déploiement : voir l'en-tête de
 `ops/PROD/update-last-version.sh` (clone, `/var/www/hiwar`, nginx, `.env`).

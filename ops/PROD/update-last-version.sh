@@ -54,6 +54,32 @@ apt-get install -y python3-venv
 source hiwar-env/bin/activate
 pip3 install -r requirements.txt
 
+# Premier déploiement : .env de production généré avec une clé JWT
+# aléatoire (sans elle, le backend utiliserait la clé de développement).
+if [ ! -f .env ]; then
+  echo "Création de backend/.env (clé JWT aléatoire)"
+  cat > .env <<ENVEOF
+DATABASE_URL=sqlite:///./hiwar.db
+SECRET_KEY=$(openssl rand -hex 32)
+ACCESS_TOKEN_EXPIRE_MINUTES=10080
+ALLOW_REGISTRATION=true
+UPLOAD_DIR=./uploads
+MAX_UPLOAD_SIZE_MB=10
+MAX_IMPORT_SIZE_MB=200
+CORS_ORIGINS=https://hiwar.cloudsecops-services.com
+ENVEOF
+  chmod 600 .env
+fi
+
+# Mot de passe du compte admin initial : aléatoire, conservé côté root
+# (jamais le mot de passe de développement en production).
+ADMIN_PW_FILE=/root/hiwar-admin-password.txt
+if [ ! -f "$ADMIN_PW_FILE" ]; then
+  openssl rand -base64 18 > "$ADMIN_PW_FILE"
+  chmod 600 "$ADMIN_PW_FILE"
+fi
+export SEED_ADMIN_PASSWORD="$(cat "$ADMIN_PW_FILE")"
+
 # Sauvegarde AVANT migration
 if [ -f hiwar.db ]; then
   cp hiwar.db "hiwar.db.bak-$(date +%Y%m%d-%H%M%S)"

@@ -3,6 +3,7 @@
 Usage: cd backend && python3 seed.py
 """
 import logging
+import os
 
 from sqlalchemy import select
 
@@ -13,8 +14,9 @@ from app.models import User
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 logger = logging.getLogger("seed")
 
-ADMIN_EMAIL = "admin@hiwar.app"
-ADMIN_PASSWORD = "hiwar2026!"
+ADMIN_EMAIL = os.environ.get("SEED_ADMIN_EMAIL", "admin@hiwar.app")
+# Dev default; production sets SEED_ADMIN_PASSWORD (see ops/PROD script).
+ADMIN_PASSWORD = os.environ.get("SEED_ADMIN_PASSWORD", "hiwar2026!")
 
 
 def seed() -> None:
