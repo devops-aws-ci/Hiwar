@@ -53,7 +53,7 @@ def test_native_json_import_keeps_original_dates(client, db, workspace, auth_hea
     assert batch["status"] == "completed"
     assert batch["stats"] == {
         "channels_created": 2, "users_created": 2, "messages_created": 3,
-        "replies_created": 1, "messages_skipped": 0, "reactions_created": 2, "orphan_replies": 0,
+        "replies_created": 1, "messages_skipped": 0, "reactions_created": 2, "orphan_replies": 0, "attachments_created": 0,
     }
     assert batch["oldest_message_at"] == "2019-03-04T08:15:00Z"
 
@@ -199,3 +199,50 @@ def test_imported_user_can_claim_account(client, workspace, auth_headers):
     headers = {"Authorization": f"Bearer {r.json()['access_token']}"}
     spaces = client.get("/api/workspaces", headers=headers).json()
     assert [s["id"] for s in spaces] == [workspace["id"]]
+
+
+def _slack_zip_with_files() -> bytes:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as zf:
+        zf.writestr("users.json", json.dumps([{"id": "U1", "name": "lea", "profile": {"display_name": "Léa"}}]))
+        zf.writestr("channels.json", json.dumps([{"id": "C1", "name": "docs", "members": ["U1"]}]))
+        zf.writestr("docs/2018-01-02.json", json.dumps([
+            {"type": "message", "user": "U1", "text": "Le plan", "ts": "1514888000.000100",
+             "files": [
+                 {"id": "F0AAAAAAA", "name": "plan.png", "mimetype": "image/png"},
+                 {"id": "F0BBBBBBB", "name": "piege.html", "mimetype": "text/html"},
+                 {"id": "F0CCCCCCC", "name": "absent.pdf"},
+             ]},
+        ]))
+        zf.writestr("__uploads/F0AAAAAAA/plan.png", b"\x89PNG fake")
+        zf.writestr("__uploads/F0BBBBBBB/piege.html", b"<script>")
+    return buffer.getvalue()
+
+
+def test_slack_files_become_attachments(client, db, workspace, auth_headers):
+    from app.core.config import get_settings
+    from app.models import Attachment
+
+    uploads = get_settings().upload_path / str(workspace["id"])
+    before = set(uploads.glob("*")) if uploads.exists() else set()
+    dry = _import(client, auth_headers, workspace["id"], "s.zip", _slack_zip_with_files(), dry_run="true").json()
+    assert dry["stats"]["attachments_created"] == 1
+    # A dry run never writes to the uploads dir.
+    assert (set(uploads.glob("*")) if uploads.exists() else set()) == before
+
+    batch = _import(client, auth_headers, workspace["id"], "s.zip", _slack_zip_with_files()).json()
+    assert batch["stats"]["attachments_created"] == 1
+    assert any("piege.html" in e for e in batch["errors"])
+    msg = db.query(Message).filter_by(external_id="slack:1514888000.000100").one()
+    # Files absent from the archive or refused stay visible as text.
+    assert "📎 absent.pdf" in msg.content and "📎 piege.html" in msg.content
+    assert "plan.png" not in msg.content
+    att = db.query(Attachment).filter_by(message_id=msg.id).one()
+    assert att.filename == "plan.png" and att.created_at == msg.created_at
+    channel_id = msg.channel_id
+    page = client.get(f"/api/channels/{channel_id}/messages", headers=auth_headers).json()
+    served = page["items"][0]["attachments"][0]
+    assert served["is_image"] and client.get(served["url"]).content == b"\x89PNG fake"
+    # Re-import: message skipped, no duplicate file.
+    again = _import(client, auth_headers, workspace["id"], "s.zip", _slack_zip_with_files()).json()
+    assert again["stats"]["attachments_created"] == 0

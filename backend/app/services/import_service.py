@@ -25,6 +25,7 @@ from app.core.time import utcnow
 from app.importers import csv_import, hiwar_json, slack_export
 from app.importers.base import ImportDocument, ImportedChannel, ImportedMessage, ImportParseError
 from app.models import (
+    Attachment,
     Channel,
     ChannelKind,
     ChannelMember,
@@ -38,7 +39,7 @@ from app.models import (
     Workspace,
     WorkspaceMember,
 )
-from app.services import channel_service, user_service, workspace_service
+from app.services import attachment_service, channel_service, user_service, workspace_service
 from app.services.errors import ValidationError
 
 logger = logging.getLogger(__name__)
@@ -74,6 +75,7 @@ class _Stats:
     messages_skipped: int = 0
     reactions_created: int = 0
     orphan_replies: int = 0
+    attachments_created: int = 0
     errors: list[str] = field(default_factory=list)
     oldest: datetime | None = None
     newest: datetime | None = None
@@ -87,6 +89,7 @@ class _Stats:
             "messages_skipped": self.messages_skipped,
             "reactions_created": self.reactions_created,
             "orphan_replies": self.orphan_replies,
+            "attachments_created": self.attachments_created,
         }
 
     def see(self, at: datetime) -> None:
@@ -98,8 +101,12 @@ class _Importer:
     """One import run inside a single transaction (never commits itself)."""
 
     def __init__(self, db: Session, workspace: Workspace, actor: User, doc: ImportDocument,
-                 batch: ImportBatch) -> None:
+                 batch: ImportBatch, write_files: bool = True) -> None:
         self.db = db
+        # Dry runs count attachments but never touch the uploads dir.
+        self.write_files = write_files
+        # Files written by this run, deleted again if the run is rolled back.
+        self.written: list[str] = []
         self.workspace = workspace
         self.actor = actor
         self.doc = doc
@@ -253,11 +260,13 @@ class _Importer:
                     )
             author = self.user_for(msg.author_key)
             updated_at = msg.updated_at or msg.edited_at or msg.created_at
+            files, rejected = self._prepare_files(external_id, msg)
+            content = msg.content + "".join(f"\n📎 {name}" for name in rejected)
             message = Message(
                 channel_id=channel.id,
                 user_id=author.id,
                 parent_id=parent_id,
-                content=self.resolve_mentions(msg.content),
+                content=self.resolve_mentions(content),
                 created_at=msg.created_at,
                 updated_at=max(updated_at, msg.created_at),
                 edited_at=msg.edited_at,
@@ -277,9 +286,35 @@ class _Importer:
                 touched_parents.add(parent_id)
                 self.stats.replies_created += 1
             self._reactions(message, msg)
+            for attachment in files:
+                attachment.message_id = message.id
+                attachment.uploader_id = author.id
+                attachment.created_at = message.created_at
+                self.db.add(attachment)
 
         for parent_id in touched_parents:
             self._refresh_thread(parent_id)
+
+    def _prepare_files(self, external_id: str, msg: ImportedMessage) -> tuple[list[Attachment], list[str]]:
+        """Store the message's files; rejected ones stay as "📎 name" text."""
+        stored: list[Attachment] = []
+        rejected: list[str] = []
+        for f in msg.files:
+            try:
+                if not self.write_files:
+                    attachment_service.validate_file(f.filename, f.data)
+                else:
+                    attachment = attachment_service.store_file(
+                        self.workspace.id, f.filename, f.content_type, f.data
+                    )
+                    self.written.append(attachment.stored_path)
+                    stored.append(attachment)
+            except ValidationError as exc:
+                rejected.append(f.filename)
+                self.stats.errors.append(f"Message {external_id} : pièce jointe « {f.filename} » ignorée ({exc}).")
+                continue
+            self.stats.attachments_created += 1
+        return stored, rejected
 
     def _reactions(self, message: Message, msg: ImportedMessage) -> None:
         seen: set[tuple[str, int]] = set()
@@ -367,10 +402,12 @@ def run_import(
     )
     db.add(batch)
     db.flush()
+    importer = _Importer(db, workspace, actor, doc, batch, write_files=not dry_run)
     try:
-        stats = _Importer(db, workspace, actor, doc, batch).run()
+        stats = importer.run()
     except Exception as exc:  # noqa: BLE001 — any failure must roll back the whole run
         db.rollback()
+        attachment_service.delete_stored(importer.written)
         logger.exception("History import failed for workspace %s", workspace.id)
         _failed_batch(db, workspace.id, actor, fmt, filename, f"Erreur inattendue : {exc}")
         raise ValidationError("L'import a échoué ; aucune donnée n'a été enregistrée.") from exc

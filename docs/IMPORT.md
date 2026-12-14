@@ -92,6 +92,14 @@ des données → Exporter*, telle quelle : `users.json`, `channels.json`,
   messages de bots importés sous un auteur « bot » ; les fichiers sont
   signalés par une ligne `📎 nom` (contenu non importé — backlog E9-10).
 
+**Pièces jointes** : si l'archive contient les fichiers (`__uploads/<id
+fichier>/<nom>`, ou tout dossier nommé par l'identifiant Slack `F…`), ils
+deviennent de vraies pièces jointes (date = date d'origine du message,
+auteur = auteur du message). Les fichiers absents de l'archive, vides, trop
+volumineux (`MAX_UPLOAD_SIZE_MB`) ou d'un type refusé (`.html`, `.svg`,
+`.js`…) restent visibles sous forme de ligne « 📎 nom » et sont listés dans le
+journal. Une simulation compte les pièces jointes sans rien écrire sur le disque.
+
 ## Export (aller-retour)
 
 `GET /api/channels/{id}/export` (bouton « Exporter (JSON) » dans les détails

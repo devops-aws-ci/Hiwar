@@ -15,6 +15,7 @@ from typing import Any
 from app.importers.base import (
     ImportDocument,
     ImportedChannel,
+    ImportedFile,
     ImportedMessage,
     ImportedReaction,
     ImportedUser,
@@ -87,6 +88,7 @@ def parse(data: bytes) -> ImportDocument:
     prefix = users_path[: -len("users.json")] if users_path else ""
 
     doc = ImportDocument()
+    files = _file_index(names)
     for raw in _load(zf, f"{prefix}users.json") or []:
         profile = raw.get("profile") or {}
         doc.users[raw["id"]] = ImportedUser(
@@ -126,12 +128,51 @@ def parse(data: bytes) -> ImportDocument:
         day_files = sorted(n for n in names if n.startswith(f"{prefix}{folder}/") and n.endswith(".json"))
         for day_file in day_files:
             for raw_msg in _load(zf, day_file) or []:
-                _message(doc, channel, raw_msg, day_file)
+                _message(doc, channel, raw_msg, day_file, zf, files)
         doc.channels.append(channel)
     return doc
 
 
-def _message(doc: ImportDocument, channel: ImportedChannel, raw: dict[str, Any], origin: str) -> None:
+_FILE_ID = re.compile(r"^F[A-Z0-9]{6,}$")
+
+
+def _file_index(names: list[str]) -> dict[str, str]:
+    """Slack file id → archive entry. Exports that include files store them
+    as `__uploads/<file id>/<name>` (any folder level is accepted)."""
+    index: dict[str, str] = {}
+    for name in names:
+        parts = name.split("/")
+        if len(parts) >= 2 and parts[-1] and _FILE_ID.match(parts[-2]):
+            index.setdefault(parts[-2], name)
+    return index
+
+
+def _files(
+    raw: dict[str, Any], zf: zipfile.ZipFile, index: dict[str, str]
+) -> tuple[list[ImportedFile], list[str]]:
+    """Files found in the archive, and names of the ones that are not
+    (metadata only: kept as a "📎 name" line in the message text)."""
+    found: list[ImportedFile] = []
+    missing: list[str] = []
+    for f in raw.get("files") or []:
+        name = str(f.get("name") or f.get("title") or "fichier")
+        entry = index.get(str(f.get("id") or ""))
+        if entry is None:
+            missing.append(name)
+            continue
+        with zf.open(entry) as handle:
+            found.append(ImportedFile(filename=name, content_type=f.get("mimetype"), data=handle.read()))
+    return found, missing
+
+
+def _message(
+    doc: ImportDocument,
+    channel: ImportedChannel,
+    raw: dict[str, Any],
+    origin: str,
+    zf: zipfile.ZipFile,
+    files_index: dict[str, str],
+) -> None:
     if raw.get("type") != "message" or raw.get("subtype") in SKIPPED_SUBTYPES:
         return
     ts = raw.get("ts")
@@ -152,8 +193,9 @@ def _message(doc: ImportDocument, channel: ImportedChannel, raw: dict[str, Any],
             full_name=profile.get("real_name"),
         )
     content = convert_text(raw.get("text") or "")
-    for f in raw.get("files") or []:
-        content += f"\n📎 {f.get('name') or f.get('title') or 'fichier'}"
+    files, missing = _files(raw, zf, files_index)
+    for name in missing:
+        content += f"\n📎 {name}"
     edited = raw.get("edited") or {}
     edited_at = parse_datetime(edited["ts"]) if edited.get("ts") else None
     thread_ts = raw.get("thread_ts")
@@ -172,5 +214,6 @@ def _message(doc: ImportDocument, channel: ImportedChannel, raw: dict[str, Any],
                 if r.get("name")
             ],
             pinned=bool(raw.get("pinned_to")),
+            files=files,
         )
     )

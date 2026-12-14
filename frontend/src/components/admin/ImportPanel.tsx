@@ -38,6 +38,7 @@ const STAT_LABELS: Record<keyof ImportStats, string> = {
   users_created: "Auteurs créés",
   reactions_created: "Réactions",
   orphan_replies: "Réponses orphelines",
+  attachments_created: "Pièces jointes",
 };
 
 function StatsGrid({ stats }: { stats: ImportStats }) {

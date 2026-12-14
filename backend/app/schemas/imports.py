@@ -15,6 +15,7 @@ class ImportStats(BaseModel):
     messages_skipped: int = 0
     reactions_created: int = 0
     orphan_replies: int = 0
+    attachments_created: int = 0
 
 
 class ImportBatchOut(BaseModel):

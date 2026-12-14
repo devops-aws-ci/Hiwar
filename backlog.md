@@ -132,7 +132,7 @@ Toute la conception du modèle de messages part de cette exigence :
 | E9-7 | Journal des imports (compteurs, erreurs par ligne) — `GET /api/workspaces/{id}/imports` | ✅ |
 | E9-8 | Écran d'import (admin) : upload, simulation, résultat | ✅ |
 | E9-9 | Script CLI `scripts/import_messages.py` pour les gros volumes | ✅ |
-| E9-10 | Import des pièces jointes d'un export Slack | ⬜ |
+| E9-10 | Import des pièces jointes d'un export Slack | ✅ |
 
 ### E10 — Recherche
 | ID | Item | Statut |
@@ -177,3 +177,4 @@ Toute la conception du modèle de messages part de cette exigence :
 | 2026-12-14 | E12-5 | Mode sombre : jetons `.dark`, variantes des couleurs codées en dur, choix Clair / Sombre / Système dans le menu du compte (localStorage, suit l'OS par défaut). |
 | 2026-12-14 | E12-3 | Notifications navigateur (opt-in dans le menu du compte) pour les messages directs et mentions, sauf si l'onglet est visible sur ce canal ; clic → ouvre le canal / fil. Vérifié (mention + nouveau MP notifiés, message ordinaire ignoré). |
 | 2026-12-14 | E10-2 | Index FTS5 (`messages_fts`, migration 0005, triggers → messages natifs ET importés indexés, historique existant réindexé) : recherche par préfixe insensible casse/accents, saisie protégée contre la syntaxe FTS, repli LIKE hors SQLite. |
+| 2026-12-14 | E9-10 | Pièces jointes de l'export Slack (`__uploads/<id>/<nom>`) importées comme vraies pièces jointes à la date d'origine ; refusées/absentes → ligne « 📎 nom » + journal ; simulation sans écriture disque ; fichiers supprimés si l'import échoue. |

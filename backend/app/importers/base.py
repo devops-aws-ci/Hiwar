@@ -24,6 +24,15 @@ class ImportedReaction:
 
 
 @dataclass
+class ImportedFile:
+    """A file shipped inside the archive (Slack `__uploads/<file id>/<name>`)."""
+
+    filename: str
+    content_type: str | None
+    data: bytes
+
+
+@dataclass
 class ImportedMessage:
     author_key: str
     content: str
@@ -36,6 +45,7 @@ class ImportedMessage:
     reactions: list[ImportedReaction] = field(default_factory=list)
     # Pinned in the source channel (Slack `pinned_to`, Hiwar `pinned`).
     pinned: bool = False
+    files: list[ImportedFile] = field(default_factory=list)
 
 
 @dataclass

@@ -167,6 +167,7 @@ export interface ImportStats {
   messages_skipped: number;
   reactions_created: number;
   orphan_replies: number;
+  attachments_created: number;
 }
 
 export interface ImportBatch {
