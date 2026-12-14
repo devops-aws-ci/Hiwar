@@ -50,3 +50,7 @@ class MemberAdd(BaseModel):
 
 class MemberRoleUpdate(BaseModel):
     role: WorkspaceRole
+
+
+class PresenceOut(BaseModel):
+    online_user_ids: list[int]

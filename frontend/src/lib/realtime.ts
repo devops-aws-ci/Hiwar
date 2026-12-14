@@ -18,7 +18,7 @@ function socketUrl(token: string): string {
 }
 
 function isRealtimeEvent(value: unknown): value is RealtimeEvent {
-  return typeof value === "object" && value !== null && "type" in value && "workspace_id" in value;
+  return typeof value === "object" && value !== null && "type" in value;
 }
 
 export class RealtimeClient {
@@ -43,6 +43,11 @@ export class RealtimeClient {
     window.clearInterval(this.pingTimer);
     this.socket?.close();
     this.socket = null;
+  }
+
+  /** Send a client → server frame; dropped silently while disconnected. */
+  send(data: Record<string, unknown>): void {
+    if (this.socket?.readyState === WebSocket.OPEN) this.socket.send(JSON.stringify(data));
   }
 
   subscribe(listener: EventListener): () => void {

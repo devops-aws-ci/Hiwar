@@ -94,6 +94,8 @@ export function ThreadPanel({ parentId, channelLabel, canWrite, onClose, onParen
           <div className="p-3">
             <Composer
               placeholder="Répondre…"
+              typingChannelId={parent?.channel_id}
+              typingParentId={parentId}
               disabled={!canWrite}
               disabledReason="Rejoignez le canal pour répondre."
               onSend={async (content, attachmentIds) => {

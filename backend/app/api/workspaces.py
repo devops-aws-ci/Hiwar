@@ -15,6 +15,7 @@ from app.schemas.workspace import (
     MemberAdd,
     MemberOut,
     MemberRoleUpdate,
+    PresenceOut,
     WorkspaceCreate,
     WorkspaceOut,
     WorkspaceUpdate,
@@ -26,6 +27,7 @@ from app.services import (
     search_service,
     workspace_service,
 )
+from app.services.realtime import manager
 
 router = APIRouter()
 
@@ -93,6 +95,14 @@ def regenerate_invite_code(db: DbSession, user: CurrentUser, workspace_id: int) 
 def list_members(db: DbSession, user: CurrentUser, workspace_id: int) -> list[MemberOut]:
     workspace_service.get_membership(db, workspace_id, user)
     return workspace_service.list_members(db, workspace_id)
+
+
+@router.get("/{workspace_id}/presence", response_model=PresenceOut)
+def get_presence(db: DbSession, user: CurrentUser, workspace_id: int) -> PresenceOut:
+    """Members currently connected (at least one open WebSocket)."""
+    workspace_service.get_membership(db, workspace_id, user)
+    member_ids = [m.user_id for m in workspace_service.list_members(db, workspace_id)]
+    return PresenceOut(online_user_ids=manager.online_user_ids(member_ids))
 
 
 @router.post(

@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Avatar } from "@/components/Avatar";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { typingLabel, useTyping } from "@/hooks/useTyping";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import * as api from "@/lib/api";
 import { formatFileSize } from "@/lib/format";
@@ -19,13 +20,20 @@ interface ComposerProps {
   /** Receives the API-ready content (`<@id>` mentions) and uploaded attachment ids. */
   onSend: (content: string, attachmentIds: number[]) => Promise<void>;
   autoFocus?: boolean;
+  /** Where "is typing" signals go (and are shown); omit to disable. */
+  typingChannelId?: number;
+  typingParentId?: number | null;
 }
 
 const MENTION_QUERY_RE = /(^|\s)@([\p{L}\p{N}_.-]*)$/u;
 const MAX_SUGGESTIONS = 6;
 
-export function Composer({ placeholder, disabled, disabledReason, onSend, autoFocus }: ComposerProps) {
+export function Composer({
+  placeholder, disabled, disabledReason, onSend, autoFocus, typingChannelId, typingParentId = null,
+}: ComposerProps) {
   const { workspace, members } = useWorkspace();
+  const { typers, notifyTyping } = useTyping(typingChannelId ?? null, typingParentId);
+  const typingText = typingLabel(typers);
   const [text, setText] = useState("");
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [isSending, setIsSending] = useState(false);
@@ -64,6 +72,7 @@ export function Composer({ placeholder, disabled, disabledReason, onSend, autoFo
 
   const handleChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
     setText(event.target.value);
+    if (event.target.value.trim()) notifyTyping();
     updateMentionQuery(event.target.value, event.target.selectionStart);
     resize();
   };
@@ -150,89 +159,94 @@ export function Composer({ placeholder, disabled, disabledReason, onSend, autoFo
   }
 
   return (
-    <div className="relative rounded-lg border bg-background shadow-sm focus-within:ring-2 focus-within:ring-ring">
-      {suggestions.length > 0 && (
-        <ul className="absolute bottom-full left-0 mb-1 w-72 overflow-hidden rounded-md border bg-background py-1 shadow-lg">
-          {suggestions.map((user, index) => (
-            <li key={user.id}>
-              <button
-                type="button"
-                className={cn(
-                  "flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm",
-                  index === highlight ? "bg-accent text-accent-foreground" : "hover:bg-muted",
-                )}
-                onMouseDown={(event) => {
-                  event.preventDefault();
-                  insertMention(user);
-                }}
-              >
-                <Avatar user={user} size="xs" />
-                <span className="font-medium">{user.display_name}</span>
-                {user.full_name && <span className="truncate text-muted-foreground">{user.full_name}</span>}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+    <div>
+      <div className="relative rounded-lg border bg-background shadow-sm focus-within:ring-2 focus-within:ring-ring">
+        {suggestions.length > 0 && (
+          <ul className="absolute bottom-full left-0 mb-1 w-72 overflow-hidden rounded-md border bg-background py-1 shadow-lg">
+            {suggestions.map((user, index) => (
+              <li key={user.id}>
+                <button
+                  type="button"
+                  className={cn(
+                    "flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm",
+                    index === highlight ? "bg-accent text-accent-foreground" : "hover:bg-muted",
+                  )}
+                  onMouseDown={(event) => {
+                    event.preventDefault();
+                    insertMention(user);
+                  }}
+                >
+                  <Avatar user={user} size="xs" />
+                  <span className="font-medium">{user.display_name}</span>
+                  {user.full_name && <span className="truncate text-muted-foreground">{user.full_name}</span>}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
 
-      <textarea
-        ref={textareaRef}
-        rows={1}
-        value={text}
-        autoFocus={autoFocus}
-        placeholder={placeholder}
-        onChange={handleChange}
-        onKeyDown={handleKeyDown}
-        onClick={(event) => updateMentionQuery(text, event.currentTarget.selectionStart)}
-        className="block max-h-60 w-full resize-none bg-transparent px-3 pt-3 text-[15px] outline-none placeholder:text-muted-foreground"
-      />
+        <textarea
+          ref={textareaRef}
+          rows={1}
+          value={text}
+          autoFocus={autoFocus}
+          placeholder={placeholder}
+          onChange={handleChange}
+          onKeyDown={handleKeyDown}
+          onClick={(event) => updateMentionQuery(text, event.currentTarget.selectionStart)}
+          className="block max-h-60 w-full resize-none bg-transparent px-3 pt-3 text-[15px] outline-none placeholder:text-muted-foreground"
+        />
 
-      {attachments.length > 0 && (
-        <div className="flex flex-wrap gap-2 px-3 pt-2">
-          {attachments.map((att) => (
-            <span key={att.id} className="flex items-center gap-1 rounded-md border bg-muted px-2 py-1 text-xs">
-              <Paperclip className="h-3 w-3" />
-              <span className="max-w-[180px] truncate">{att.filename}</span>
-              <span className="text-muted-foreground">{formatFileSize(att.size)}</span>
-              <button
-                type="button"
-                aria-label={`Retirer ${att.filename}`}
-                onClick={() => setAttachments((current) => current.filter((a) => a.id !== att.id))}
-              >
-                <X className="h-3 w-3" />
-              </button>
+        {attachments.length > 0 && (
+          <div className="flex flex-wrap gap-2 px-3 pt-2">
+            {attachments.map((att) => (
+              <span key={att.id} className="flex items-center gap-1 rounded-md border bg-muted px-2 py-1 text-xs">
+                <Paperclip className="h-3 w-3" />
+                <span className="max-w-[180px] truncate">{att.filename}</span>
+                <span className="text-muted-foreground">{formatFileSize(att.size)}</span>
+                <button
+                  type="button"
+                  aria-label={`Retirer ${att.filename}`}
+                  onClick={() => setAttachments((current) => current.filter((a) => a.id !== att.id))}
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
+
+        <div className="flex items-center justify-between px-2 pb-2 pt-1">
+          <div className="flex items-center gap-1">
+            <input ref={fileRef} type="file" multiple className="hidden" onChange={handleFiles} />
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8"
+              title="Joindre un fichier"
+              onClick={() => fileRef.current?.click()}
+              disabled={isUploading}
+            >
+              {isUploading ? <Spinner className="h-4 w-4" /> : <Paperclip />}
+            </Button>
+            <span className="hidden text-xs text-muted-foreground sm:inline">
+              *gras* _italique_ `code` — Maj+Entrée : nouvelle ligne
             </span>
-          ))}
-        </div>
-      )}
-
-      <div className="flex items-center justify-between px-2 pb-2 pt-1">
-        <div className="flex items-center gap-1">
-          <input ref={fileRef} type="file" multiple className="hidden" onChange={handleFiles} />
+          </div>
           <Button
-            variant="ghost"
             size="icon"
             className="h-8 w-8"
-            title="Joindre un fichier"
-            onClick={() => fileRef.current?.click()}
-            disabled={isUploading}
+            title="Envoyer"
+            onClick={() => void send()}
+            disabled={isSending || isUploading || (!text.trim() && attachments.length === 0)}
           >
-            {isUploading ? <Spinner className="h-4 w-4" /> : <Paperclip />}
+            {isSending ? <Spinner className="h-4 w-4 text-primary-foreground" /> : <SendHorizontal />}
           </Button>
-          <span className="hidden text-xs text-muted-foreground sm:inline">
-            *gras* _italique_ `code` — Maj+Entrée : nouvelle ligne
-          </span>
         </div>
-        <Button
-          size="icon"
-          className="h-8 w-8"
-          title="Envoyer"
-          onClick={() => void send()}
-          disabled={isSending || isUploading || (!text.trim() && attachments.length === 0)}
-        >
-          {isSending ? <Spinner className="h-4 w-4 text-primary-foreground" /> : <SendHorizontal />}
-        </Button>
       </div>
+      <p className="h-5 truncate px-1 pt-0.5 text-xs text-muted-foreground" aria-live="polite">
+        {typingText ?? ""}
+      </p>
     </div>
   );
 }

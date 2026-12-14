@@ -2,7 +2,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Channel, ChannelKind, ChannelMember, WorkspaceMember
+from app.models import Channel, ChannelKind, ChannelMember, User, WorkspaceMember
 from app.schemas.message import MessageOut
 from app.services.realtime import manager
 
@@ -63,4 +63,39 @@ def channel_read(user_id: int, workspace_id: int, channel_id: int) -> None:
     """Sync the read marker across the user's own tabs/devices."""
     manager.publish(
         [user_id], {"type": "channel.read", "workspace_id": workspace_id, "channel_id": channel_id}
+    )
+
+
+def co_members(db: Session, user_id: int) -> set[int]:
+    """Users sharing at least one workspace with `user_id` (presence audience)."""
+    mine = select(WorkspaceMember.workspace_id).where(WorkspaceMember.user_id == user_id)
+    rows = db.scalars(
+        select(WorkspaceMember.user_id).where(WorkspaceMember.workspace_id.in_(mine)).distinct()
+    ).all()
+    return set(rows) - {user_id}
+
+
+def presence_changed(db: Session, user_id: int, online: bool) -> None:
+    """First socket opened / last socket closed: tell the user's co-members."""
+    manager.publish(co_members(db, user_id), {"type": "presence.updated", "user_id": user_id, "online": online})
+
+
+def typing(db: Session, user: User, channel_id: int, parent_id: int | None) -> None:
+    """Ephemeral "is typing" signal; silently ignored when the user may not write."""
+    from app.services import channel_service  # local import: avoids a cycle
+    from app.services.errors import DomainError
+
+    try:
+        channel, _ = channel_service.get_writable(db, channel_id, user)
+    except DomainError:
+        return
+    manager.publish(
+        channel_audience(db, channel) - {user.id},
+        {
+            "type": "typing",
+            "workspace_id": channel.workspace_id,
+            "channel_id": channel.id,
+            "parent_id": parent_id,
+            "user": {"id": user.id, "display_name": user.display_name},
+        },
     )

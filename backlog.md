@@ -116,8 +116,8 @@ Toute la conception du modèle de messages part de cette exigence :
 | E8-1 | WebSocket authentifié `/api/ws?token=…` | ✅ |
 | E8-2 | Diffusion des événements `message.created/updated/deleted`, `reaction.updated`, `channel.updated` aux membres | ✅ |
 | E8-3 | Reconnexion automatique côté client | ✅ |
-| E8-4 | Indicateur « est en train d'écrire… » | ⬜ |
-| E8-5 | Présence (en ligne / absent) | ⬜ |
+| E8-4 | Indicateur « est en train d'écrire… » | ✅ |
+| E8-5 | Présence (en ligne / absent) | ✅ |
 | E8-6 | Bus inter-workers (Redis pub/sub) pour plusieurs workers uvicorn | ⏸️ |
 
 ### E9 — Import d'historique (exigence utilisateur)
@@ -171,3 +171,4 @@ Toute la conception du modèle de messages part de cette exigence :
 | 2026-12-14 | UI | Interface complète : rail des espaces, barre latérale avec non-lus temps réel, fil de messages (jours JJ/MM/AAAA, regroupement, badge importé + date d'origine), fils, réactions, mentions avec autocomplétion, pièces jointes, recherche, administration (membres, invitation, import avec simulation + journal). Parcours vérifié dans le navigateur (2 utilisateurs). |
 | 2026-12-14 | E12-4 | Export d'un canal au format JSON natif (GET /channels/{id}/export + bouton UI) ; aller-retour export → import vérifié par test (dates, fils, réactions, mentions). |
 | 2026-12-14 | E6-3 | Compteur de mentions non lues par canal (`mention_count`, fils inclus, même référence horodatée que les non-lus) ; badge @N dans la barre latérale, mis à jour en temps réel. |
+| 2026-12-14 | E8-4 + E8-5 | Indicateur de saisie (trame WS `typing`, droits d'écriture vérifiés, limité à 1 envoi / 3 s, affiché 6 s, canal ou fil) et présence (premier/dernier socket → `presence.updated` aux co-membres, GET /workspaces/{id}/presence, pastille dans les MP). Vérifié à 2 navigateurs. |

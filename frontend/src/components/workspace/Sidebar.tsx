@@ -75,7 +75,7 @@ function Section({ title, action, children }: { title: string; action?: ReactNod
 
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const { user } = useAuth();
-  const { workspace, channels, isAdmin } = useWorkspace();
+  const { workspace, channels, isAdmin, isOnline } = useWorkspace();
   const { state } = useRealtimeStatus();
   const [createOpen, setCreateOpen] = useState(false);
   const [browseOpen, setBrowseOpen] = useState(false);
@@ -156,7 +156,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             const partners = dmPartners(c, user?.id);
             return (
               <SidebarLink key={c.id} to={`${base}/c/${c.id}`} unread={c.unread_count} mentions={c.mention_count} urgent>
-                {partners[0] && <Avatar user={partners[0]} size="xs" />}
+                {partners[0] && <Avatar user={partners[0]} size="xs" online={isOnline(partners[0].id)} />}
                 <span className="truncate">{channelTitle(c, user?.id)}</span>
               </SidebarLink>
             );

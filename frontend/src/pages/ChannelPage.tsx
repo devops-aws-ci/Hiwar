@@ -123,6 +123,7 @@ function ChannelTimeline({ channel, onChannelChanged }: { channel: Channel; onCh
             <Composer
               key={channel.id}
               autoFocus
+              typingChannelId={channel.id}
               placeholder={conversation ? `Écrire à ${title}` : `Écrire dans #${title}`}
               disabled={!canWrite}
               disabledReason="Ce canal est archivé : il est en lecture seule."

@@ -22,18 +22,28 @@ class ConnectionManager:
         self._sockets: dict[int, set[WebSocket]] = defaultdict(set)
         self._loop: asyncio.AbstractEventLoop | None = None
 
-    async def connect(self, user_id: int, websocket: WebSocket) -> None:
+    async def connect(self, user_id: int, websocket: WebSocket) -> bool:
+        """Register the socket; True when the user just came online (first socket)."""
         await websocket.accept()
         self._loop = asyncio.get_running_loop()
+        first = not self._sockets.get(user_id)
         self._sockets[user_id].add(websocket)
         logger.info("WebSocket connected for user %s (%d open)", user_id, self.count())
+        return first
 
-    def disconnect(self, user_id: int, websocket: WebSocket) -> None:
+    def disconnect(self, user_id: int, websocket: WebSocket) -> bool:
+        """Forget the socket; True when it was the user's last one (now offline)."""
         sockets = self._sockets.get(user_id)
-        if sockets is not None:
-            sockets.discard(websocket)
-            if not sockets:
-                self._sockets.pop(user_id, None)
+        if sockets is None or websocket not in sockets:
+            return False
+        sockets.discard(websocket)
+        if not sockets:
+            self._sockets.pop(user_id, None)
+            return True
+        return False
+
+    def online_user_ids(self, user_ids: Iterable[int]) -> list[int]:
+        return sorted(uid for uid in user_ids if self._sockets.get(uid))
 
     def count(self) -> int:
         return sum(len(s) for s in self._sockets.values())

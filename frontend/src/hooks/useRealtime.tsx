@@ -1,6 +1,7 @@
 /** Realtime context: one WebSocket per session, typed event subscription. */
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useRef,
@@ -70,4 +71,10 @@ export function useRealtimeEvent(handler: (event: RealtimeEvent) => void): void 
     if (!client) return;
     return client.subscribe((event) => handlerRef.current(event));
   }, [client]);
+}
+
+/** Send a frame on the shared WebSocket (no-op while disconnected). */
+export function useRealtimeSend(): (data: Record<string, unknown>) => void {
+  const { client } = useContext(RealtimeContext);
+  return useCallback((data: Record<string, unknown>) => client?.send(data), [client]);
 }

@@ -29,6 +29,8 @@ interface WorkspaceContextValue {
   reloadMembers: () => Promise<void>;
   upsertChannel: (channel: Channel) => void;
   markRead: (channelId: number) => void;
+  /** Live presence: at least one open WebSocket. */
+  isOnline: (userId: number) => boolean;
 }
 
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
@@ -48,6 +50,7 @@ export function WorkspaceProvider({
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeChannelId, setActiveChannelId] = useState<number | null>(null);
+  const [onlineIds, setOnlineIds] = useState<ReadonlySet<number>>(new Set());
   const activeRef = useRef<number | null>(null);
   activeRef.current = activeChannelId;
 
@@ -88,6 +91,21 @@ export function WorkspaceProvider({
     // `generation` changes after a WebSocket reconnection: full resync.
   }, [workspaceId, generation]);
 
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .fetchPresence(workspaceId)
+      .then((presence) => {
+        if (!cancelled) setOnlineIds(new Set(presence.online_user_ids));
+      })
+      .catch(() => {
+        // presence is cosmetic: ignore failures
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [workspaceId, generation]);
+
   const upsertChannel = useCallback((channel: Channel) => {
     setChannels((current) => {
       const index = current.findIndex((c) => c.id === channel.id);
@@ -106,6 +124,15 @@ export function WorkspaceProvider({
   }, []);
 
   useRealtimeEvent((event) => {
+    if (event.type === "presence.updated") {
+      setOnlineIds((current) => {
+        const next = new Set(current);
+        if (event.online) next.add(event.user_id);
+        else next.delete(event.user_id);
+        return next;
+      });
+      return;
+    }
     if (event.workspace_id !== workspaceId) return;
     switch (event.type) {
       case "message.created": {
@@ -146,6 +173,11 @@ export function WorkspaceProvider({
     }
   });
 
+  const isOnline = useCallback(
+    (userId: number) => onlineIds.has(userId) || userId === user?.id,
+    [onlineIds, user],
+  );
+
   const usersById = useMemo(() => new Map(members.map((m) => [m.user.id, m.user])), [members]);
 
   const value = useMemo<WorkspaceContextValue>(
@@ -164,10 +196,11 @@ export function WorkspaceProvider({
       reloadMembers,
       upsertChannel,
       markRead,
+      isOnline,
     }),
     [
       workspace, channels, members, usersById, isLoading, error, activeChannelId,
-      reloadWorkspace, reloadChannels, reloadMembers, upsertChannel, markRead,
+      reloadWorkspace, reloadChannels, reloadMembers, upsertChannel, markRead, isOnline,
     ],
   );
 

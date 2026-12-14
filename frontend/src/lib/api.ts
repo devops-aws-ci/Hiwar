@@ -151,6 +151,10 @@ export function regenerateInviteCode(id: number): Promise<Workspace> {
   return request<Workspace>(`/api/workspaces/${id}/invite-code`, { method: "POST" });
 }
 
+export function fetchPresence(workspaceId: number): Promise<{ online_user_ids: number[] }> {
+  return request<{ online_user_ids: number[] }>(`/api/workspaces/${workspaceId}/presence`);
+}
+
 export function fetchMembers(workspaceId: number): Promise<Member[]> {
   return request<Member[]>(`/api/workspaces/${workspaceId}/members`);
 }

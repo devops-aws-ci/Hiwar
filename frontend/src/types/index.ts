@@ -190,4 +190,12 @@ export type RealtimeEvent =
     }
   | { type: "channel.updated"; workspace_id: number; channel_id: number }
   | { type: "channel.read"; workspace_id: number; channel_id: number }
-  | { type: "workspace.updated"; workspace_id: number };
+  | { type: "workspace.updated"; workspace_id: number }
+  | { type: "presence.updated"; user_id: number; online: boolean }
+  | {
+      type: "typing";
+      workspace_id: number;
+      channel_id: number;
+      parent_id: number | null;
+      user: { id: number; display_name: string };
+    };

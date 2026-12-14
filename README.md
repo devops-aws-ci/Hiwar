@@ -69,6 +69,7 @@ Tous les endpoints sont préfixés par `/api` et (sauf auth/health) exigent
 | GET / PATCH | `/workspaces/{id}` | Détail (code visible des admins) / modifier (admin) |
 | POST | `/workspaces/{id}/invite-code` | Régénérer le code (admin) |
 | GET / POST | `/workspaces/{id}/members` | Membres / ajouter par email (admin) |
+| GET | `/workspaces/{id}/presence` | Membres connectés (`online_user_ids`) — instantané, mis à jour ensuite par `presence.updated` |
 | PATCH / DELETE | `/workspaces/{id}/members/{user_id}` | Changer le rôle / retirer (ou quitter soi-même) |
 | GET / POST | `/workspaces/{id}/channels` | Mes canaux + conversations (barre latérale, non-lus `unread_count`, mentions non lues `mention_count`) / créer un canal |
 | GET | `/workspaces/{id}/channels/browse` | Canaux publics de l'espace |
@@ -87,7 +88,7 @@ Tous les endpoints sont préfixés par `/api` et (sauf auth/health) exigent
 | POST | `/workspaces/{id}/attachments` | Téléverser une pièce jointe (multipart `file`, 10 Mo max) |
 | GET / POST | `/workspaces/{id}/imports` | Journal des imports / **importer d'anciens messages** (admin ; multipart `file`, `format`, `dry_run`) — voir [`docs/IMPORT.md`](docs/IMPORT.md) |
 | GET | `/workspaces/{id}/search` | Recherche (`q` : tous les mots, + `channel_id`, `author_id`, `date_from`, `date_to`, `limit`, `offset`) dans les canaux lisibles |
-| WS | `/ws?token=<jwt>` | Flux temps réel : `message.created/updated/deleted`, `reaction.updated`, `channel.updated`, `channel.read`, `workspace.updated` ; `ping` → `pong` |
+| WS | `/ws?token=<jwt>` | Flux temps réel : `message.created/updated/deleted`, `reaction.updated`, `channel.updated`, `channel.read`, `workspace.updated`, `presence.updated`, `typing` ; client → serveur : `ping` → `pong`, `{"type":"typing","channel_id","parent_id"}` |
 
 ### Temps réel
 
