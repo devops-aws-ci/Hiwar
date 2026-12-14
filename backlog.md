@@ -152,7 +152,7 @@ Toute la conception du modèle de messages part de cette exigence :
 | E12-1 | Messages épinglés par canal | ⬜ |
 | E12-2 | Éléments enregistrés (favoris personnels) | ⬜ |
 | E12-3 | Notifications navigateur | ⬜ |
-| E12-4 | Export d'un canal (JSON natif — symétrique de l'import) | ⬜ |
+| E12-4 | Export d'un canal (JSON natif — symétrique de l'import) | ✅ |
 | E12-5 | Mode sombre | ⬜ |
 | E12-6 | PWA installable | ⬜ |
 
@@ -169,3 +169,4 @@ Toute la conception du modèle de messages part de cette exigence :
 | 2026-12-14 | E9 | Import d'historique : JSON natif, CSV, export Slack ; dates d'origine conservées, idempotent (external_id / empreinte), simulation, auteurs importés réclamables, journal, CLI, docs/IMPORT.md. Écran à suivre (E9-8). |
 | 2026-12-14 | E8 + E10 | WebSocket authentifié, diffusion des événements (isolation des canaux privés), routes d'upload/import synchrones pour ne pas bloquer la boucle ; recherche multi-termes avec filtres. |
 | 2026-12-14 | UI | Interface complète : rail des espaces, barre latérale avec non-lus temps réel, fil de messages (jours JJ/MM/AAAA, regroupement, badge importé + date d'origine), fils, réactions, mentions avec autocomplétion, pièces jointes, recherche, administration (membres, invitation, import avec simulation + journal). Parcours vérifié dans le navigateur (2 utilisateurs). |
+| 2026-12-14 | E12-4 | Export d'un canal au format JSON natif (GET /channels/{id}/export + bouton UI) ; aller-retour export → import vérifié par test (dates, fils, réactions, mentions). |

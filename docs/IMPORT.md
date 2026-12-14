@@ -91,3 +91,11 @@ des données → Exporter*, telle quelle : `users.json`, `channels.json`,
 - Événements système (arrivées/départs, changements de sujet…) ignorés ;
   messages de bots importés sous un auteur « bot » ; les fichiers sont
   signalés par une ligne `📎 nom` (contenu non importé — backlog E9-10).
+
+## Export (aller-retour)
+
+`GET /api/channels/{id}/export` (bouton « Exporter (JSON) » dans les détails
+du canal) produit un fichier au **format JSON natif** ci-dessus : dates
+d'origine, éditions, fils (`replies`), réactions et mentions (réécrites en
+`<@email>`). Ce fichier se ré-importe tel quel dans un autre espace, sans
+perte ; ré-importé dans le même canal, il est ignoré (idempotence par `id`).

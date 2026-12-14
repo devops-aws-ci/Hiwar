@@ -200,6 +200,18 @@ export function updateChannel(channelId: number, payload: ChannelUpdatePayload):
   return request<Channel>(`/api/channels/${channelId}`, jsonInit("PATCH", payload));
 }
 
+/** Download the channel history as native Hiwar JSON (re-importable). */
+export async function downloadChannelExport(channelId: number, fallbackName: string): Promise<void> {
+  const data = await request<unknown>(`/api/channels/${channelId}/export`);
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `hiwar-${fallbackName}.json`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 export function archiveChannel(channelId: number, archived: boolean): Promise<Channel> {
   return request<Channel>(`/api/channels/${channelId}/archive`, jsonInit("POST", { archived }));
 }

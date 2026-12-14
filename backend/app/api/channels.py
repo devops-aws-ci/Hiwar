@@ -2,13 +2,14 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Query, status
+from fastapi.responses import JSONResponse
 
 from app.api.deps import CurrentUser, DbSession
 from app.models import Channel
 from app.schemas.auth import UserOut
 from app.schemas.channel import ChannelArchive, ChannelMembersAdd, ChannelOut, ChannelUpdate
 from app.schemas.message import MessageCreate, MessageOut, MessagePage
-from app.services import channel_service, events, message_service
+from app.services import channel_service, events, export_service, message_service
 
 router = APIRouter()
 
@@ -71,6 +72,17 @@ def mark_channel_read(db: DbSession, user: CurrentUser, channel_id: int) -> None
     membership = channel_service.mark_read(db, channel_id, user)
     channel, _ = channel_service.get_readable(db, membership.channel_id, user)
     events.channel_read(user.id, channel.workspace_id, channel.id)
+
+
+@router.get("/{channel_id}/export")
+def export_channel(db: DbSession, user: CurrentUser, channel_id: int) -> JSONResponse:
+    """Download the channel history as native Hiwar JSON (re-importable as-is)."""
+    data = export_service.export_channel(db, channel_id, user)
+    channel = db.get(Channel, channel_id)
+    filename = export_service.export_filename(channel) if channel else "hiwar-export.json"
+    return JSONResponse(
+        content=data, headers={"Content-Disposition": f'attachment; filename="{filename}"'}
+    )
 
 
 # --- Messages ----------------------------------------------------------------

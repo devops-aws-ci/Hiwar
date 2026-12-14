@@ -44,6 +44,14 @@ export function ChannelDetailsDialog({
   const conversation = isConversation(channel);
   const canWrite = channel.is_member && !channel.is_archived;
 
+  async function exportHistory(): Promise<void> {
+    try {
+      await api.downloadChannelExport(channel.id, channel.name ?? `conversation-${channel.id}`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Export impossible.");
+    }
+  }
+
   useEffect(() => {
     if (!open) return;
     setTopic(channel.topic ?? "");
@@ -150,6 +158,7 @@ export function ChannelDetailsDialog({
 
         {!conversation && (
           <DialogFooter>
+            <Button variant="ghost" onClick={() => void exportHistory()}>Exporter (JSON)</Button>
             {(isAdmin || channel.is_member) && !channel.is_default && (
               <Button variant="outline" onClick={() => void toggleArchive()}>
                 {channel.is_archived ? "Désarchiver" : "Archiver"}

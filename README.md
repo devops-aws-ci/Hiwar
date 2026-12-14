@@ -75,6 +75,7 @@ Tous les endpoints sont préfixés par `/api` et (sauf auth/health) exigent
 | POST | `/workspaces/{id}/dms` | Ouvrir (ou retrouver) un message direct / de groupe |
 | GET / PATCH | `/channels/{id}` | Détail / sujet, description, nom |
 | POST | `/channels/{id}/archive` | Archiver / désarchiver (`{archived}`) |
+| GET | `/channels/{id}/export` | Export de l'historique au format JSON natif (ré-importable sans perte : dates, fils, réactions, mentions) |
 | POST | `/channels/{id}/join`, `/channels/{id}/leave` | Rejoindre / quitter |
 | GET / POST | `/channels/{id}/members` | Membres / ajouter (`{user_ids}`) |
 | POST | `/channels/{id}/read` | Marquer comme lu (`last_read_at = maintenant`) |
