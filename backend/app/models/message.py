@@ -44,6 +44,10 @@ class Message(Base):
     deleted_at: Mapped[datetime | None] = mapped_column()
     reply_count: Mapped[int] = mapped_column(default=0)
     last_reply_at: Mapped[datetime | None] = mapped_column()
+    # Channel pin (shared by every reader of the channel). Imported pins keep
+    # pinned_by_id null when the source does not say who pinned.
+    pinned_at: Mapped[datetime | None] = mapped_column()
+    pinned_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
 
     source: Mapped[MessageSource] = mapped_column(
         SAEnum(MessageSource, values_callable=enum_values, native_enum=False, length=16),
@@ -55,7 +59,7 @@ class Message(Base):
         ForeignKey("import_batches.id", ondelete="SET NULL"), index=True
     )
 
-    user: Mapped[User] = relationship()
+    user: Mapped[User] = relationship(foreign_keys=[user_id])
     reactions: Mapped[list["Reaction"]] = relationship(
         back_populates="message", cascade="all, delete-orphan"
     )
@@ -75,3 +79,17 @@ class Reaction(Base):
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
     message: Mapped[Message] = relationship(back_populates="reactions")
+
+
+class SavedMessage(Base):
+    """Personal bookmark ("Éléments enregistrés"), private to its user."""
+
+    __tablename__ = "saved_messages"
+    __table_args__ = (UniqueConstraint("user_id", "message_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    message_id: Mapped[int] = mapped_column(
+        ForeignKey("messages.id", ondelete="CASCADE"), index=True
+    )
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)

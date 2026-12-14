@@ -31,6 +31,9 @@ interface WorkspaceContextValue {
   markRead: (channelId: number) => void;
   /** Live presence: at least one open WebSocket. */
   isOnline: (userId: number) => boolean;
+  /** Ids of the messages the user saved ("Éléments enregistrés"). */
+  savedIds: ReadonlySet<number>;
+  toggleSaved: (messageId: number) => Promise<void>;
 }
 
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
@@ -50,6 +53,7 @@ export function WorkspaceProvider({
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeChannelId, setActiveChannelId] = useState<number | null>(null);
+  const [savedIds, setSavedIds] = useState<ReadonlySet<number>>(new Set());
   const [onlineIds, setOnlineIds] = useState<ReadonlySet<number>>(new Set());
   const activeRef = useRef<number | null>(null);
   activeRef.current = activeChannelId;
@@ -90,6 +94,35 @@ export function WorkspaceProvider({
     };
     // `generation` changes after a WebSocket reconnection: full resync.
   }, [workspaceId, generation]);
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .fetchSaved(workspaceId)
+      .then((items) => {
+        if (!cancelled) setSavedIds(new Set(items.map((item) => item.message.id)));
+      })
+      .catch(() => {
+        // saved markers are secondary: ignore failures
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [workspaceId]);
+
+  const toggleSaved = useCallback(
+    async (messageId: number) => {
+      const saved = !savedIds.has(messageId);
+      await api.setSaved(messageId, saved);
+      setSavedIds((current) => {
+        const next = new Set(current);
+        if (saved) next.add(messageId);
+        else next.delete(messageId);
+        return next;
+      });
+    },
+    [savedIds],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -197,10 +230,13 @@ export function WorkspaceProvider({
       upsertChannel,
       markRead,
       isOnline,
+      savedIds,
+      toggleSaved,
     }),
     [
       workspace, channels, members, usersById, isLoading, error, activeChannelId,
       reloadWorkspace, reloadChannels, reloadMembers, upsertChannel, markRead, isOnline,
+      savedIds, toggleSaved,
     ],
   );
 

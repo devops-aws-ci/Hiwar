@@ -1,10 +1,8 @@
 /** Message search across readable channels, with channel/author/date filters. */
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
 import { Search } from "lucide-react";
 import { toast } from "sonner";
-import { Avatar } from "@/components/Avatar";
-import { MessageContent } from "@/components/messages/MessageContent";
+import { MessageCard, messageLink } from "@/components/messages/MessageCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,7 +11,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import * as api from "@/lib/api";
 import { channelTitle, isConversation } from "@/lib/channels";
-import { formatDateTimeFR } from "@/lib/format";
 import type { SearchResult } from "@/types";
 
 const PAGE_SIZE = 30;
@@ -114,28 +111,14 @@ export function SearchPage() {
             <p className="text-sm text-muted-foreground">
               {result.total} résultat{result.total > 1 ? "s" : ""}
             </p>
-            {result.items.map((hit) => {
-              const thread = hit.message.parent_id;
-              const target = `/w/${workspace?.id ?? ""}/c/${hit.channel_id}${thread ? `?fil=${thread}` : ""}`;
-              return (
-                <Link key={hit.message.id} to={target}
-                  className="flex gap-3 rounded-lg border bg-background p-3 hover:border-primary/40">
-                  <Avatar user={hit.message.user} size="sm" />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs text-muted-foreground">
-                      <span className="font-semibold text-foreground">{hit.message.user.display_name}</span>
-                      {" — "}
-                      {channelLabel(hit.channel_id) ?? (hit.channel_name ? `#${hit.channel_name}` : "conversation")}
-                      {" — "}
-                      {formatDateTimeFR(hit.message.created_at)}
-                      {hit.message.source === "imported" && " — importé"}
-                      {thread && " — dans un fil"}
-                    </p>
-                    <MessageContent content={hit.message.content} className="line-clamp-4 text-sm" />
-                  </div>
-                </Link>
-              );
-            })}
+            {result.items.map((hit) => (
+              <MessageCard
+                key={hit.message.id}
+                message={hit.message}
+                to={messageLink(workspace?.id, hit.message)}
+                where={channelLabel(hit.channel_id) ?? (hit.channel_name ? `#${hit.channel_name}` : "conversation")}
+              />
+            ))}
             {result.items.length < result.total && (
               <Button variant="outline" disabled={busy} onClick={() => void run(offset + PAGE_SIZE)}>
                 Plus de résultats

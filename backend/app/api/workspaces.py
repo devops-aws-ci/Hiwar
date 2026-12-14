@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import CurrentUser, DbSession
 from app.models import WorkspaceMember, WorkspaceRole
 from app.schemas.channel import ChannelCreate, ChannelOut, DirectMessageOpen
-from app.schemas.message import AttachmentOut
+from app.schemas.message import AttachmentOut, SavedItemOut
 from app.schemas.search import SearchResult
 from app.schemas.workspace import (
     JoinWorkspacePayload,
@@ -22,6 +22,7 @@ from app.schemas.workspace import (
 )
 from app.services import (
     attachment_service,
+    bookmark_service,
     channel_service,
     events,
     search_service,
@@ -95,6 +96,12 @@ def regenerate_invite_code(db: DbSession, user: CurrentUser, workspace_id: int) 
 def list_members(db: DbSession, user: CurrentUser, workspace_id: int) -> list[MemberOut]:
     workspace_service.get_membership(db, workspace_id, user)
     return workspace_service.list_members(db, workspace_id)
+
+
+@router.get("/{workspace_id}/saved", response_model=list[SavedItemOut])
+def list_saved(db: DbSession, user: CurrentUser, workspace_id: int) -> list[SavedItemOut]:
+    """The current user's saved messages in this workspace, newest first."""
+    return bookmark_service.list_saved(db, workspace_id, user)
 
 
 @router.get("/{workspace_id}/presence", response_model=PresenceOut)

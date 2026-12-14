@@ -70,6 +70,7 @@ Tous les endpoints sont préfixés par `/api` et (sauf auth/health) exigent
 | POST | `/workspaces/{id}/invite-code` | Régénérer le code (admin) |
 | GET / POST | `/workspaces/{id}/members` | Membres / ajouter par email (admin) |
 | GET | `/workspaces/{id}/presence` | Membres connectés (`online_user_ids`) — instantané, mis à jour ensuite par `presence.updated` |
+| GET | `/workspaces/{id}/saved` | Mes éléments enregistrés dans l'espace (accès perdu ou message supprimé → masqué) |
 | PATCH / DELETE | `/workspaces/{id}/members/{user_id}` | Changer le rôle / retirer (ou quitter soi-même) |
 | GET / POST | `/workspaces/{id}/channels` | Mes canaux + conversations (barre latérale, non-lus `unread_count`, mentions non lues `mention_count`) / créer un canal |
 | GET | `/workspaces/{id}/channels/browse` | Canaux publics de l'espace |
@@ -77,6 +78,7 @@ Tous les endpoints sont préfixés par `/api` et (sauf auth/health) exigent
 | GET / PATCH | `/channels/{id}` | Détail / sujet, description, nom |
 | POST | `/channels/{id}/archive` | Archiver / désarchiver (`{archived}`) |
 | GET | `/channels/{id}/export` | Export de l'historique au format JSON natif (ré-importable sans perte : dates, fils, réactions, mentions) |
+| GET | `/channels/{id}/pins` | Messages épinglés du canal (plus récents d'abord) |
 | POST | `/channels/{id}/join`, `/channels/{id}/leave` | Rejoindre / quitter |
 | GET / POST | `/channels/{id}/members` | Membres / ajouter (`{user_ids}`) |
 | POST | `/channels/{id}/read` | Marquer comme lu (`last_read_at = maintenant`) |
@@ -85,6 +87,8 @@ Tous les endpoints sont préfixés par `/api` et (sauf auth/health) exigent
 | GET | `/messages/{id}/thread` | Message parent + réponses du fil |
 | POST | `/messages/{id}/replies` | Répondre dans le fil |
 | POST | `/messages/{id}/reactions` | Ajouter / retirer une réaction (`{emoji}`, bascule) |
+| POST / DELETE | `/messages/{id}/pin` | Épingler / désépingler (membre pouvant écrire) — diffuse `message.updated` |
+| POST / DELETE | `/messages/{id}/save` | Enregistrer / retirer un élément (personnel, idempotent) |
 | POST | `/workspaces/{id}/attachments` | Téléverser une pièce jointe (multipart `file`, 10 Mo max) |
 | GET / POST | `/workspaces/{id}/imports` | Journal des imports / **importer d'anciens messages** (admin ; multipart `file`, `format`, `dry_run`) — voir [`docs/IMPORT.md`](docs/IMPORT.md) |
 | GET | `/workspaces/{id}/search` | Recherche (`q` : tous les mots, + `channel_id`, `author_id`, `date_from`, `date_to`, `limit`, `offset`) dans les canaux lisibles |

@@ -112,6 +112,8 @@ def serialize(db: Session, messages: list[Message]) -> list[MessageOut]:
                 is_deleted=deleted,
                 reply_count=m.reply_count,
                 last_reply_at=m.last_reply_at,
+                pinned_at=None if deleted else m.pinned_at,
+                pinned_by_id=None if deleted else m.pinned_by_id,
                 reactions=[]
                 if deleted
                 else [
@@ -289,6 +291,8 @@ def delete_message(db: Session, message_id: int, user: User) -> Message:
     now = utcnow()
     message.deleted_at = now
     message.updated_at = now
+    message.pinned_at = None
+    message.pinned_by_id = None
     for reaction in list(message.reactions):
         db.delete(reaction)
     if message.parent_id is not None:

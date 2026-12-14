@@ -119,6 +119,9 @@ export interface Message {
   mentions: number[];
   source: MessageSource;
   imported_at: string | null;
+  /** Channel pin (shared); null when not pinned. */
+  pinned_at: string | null;
+  pinned_by_id: number | null;
 }
 
 export interface MessagePage {
@@ -199,3 +202,9 @@ export type RealtimeEvent =
       parent_id: number | null;
       user: { id: number; display_name: string };
     };
+
+export interface SavedItem {
+  saved_at: string;
+  channel_name: string | null;
+  message: Message;
+}

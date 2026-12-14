@@ -149,8 +149,8 @@ Toute la conception du modèle de messages part de cette exigence :
 ### E12 — Confort & administration (après MVP)
 | ID | Item | Statut |
 |---|---|---|
-| E12-1 | Messages épinglés par canal | ⬜ |
-| E12-2 | Éléments enregistrés (favoris personnels) | ⬜ |
+| E12-1 | Messages épinglés par canal | ✅ |
+| E12-2 | Éléments enregistrés (favoris personnels) | ✅ |
 | E12-3 | Notifications navigateur | ⬜ |
 | E12-4 | Export d'un canal (JSON natif — symétrique de l'import) | ✅ |
 | E12-5 | Mode sombre | ⬜ |
@@ -172,3 +172,4 @@ Toute la conception du modèle de messages part de cette exigence :
 | 2026-12-14 | E12-4 | Export d'un canal au format JSON natif (GET /channels/{id}/export + bouton UI) ; aller-retour export → import vérifié par test (dates, fils, réactions, mentions). |
 | 2026-12-14 | E6-3 | Compteur de mentions non lues par canal (`mention_count`, fils inclus, même référence horodatée que les non-lus) ; badge @N dans la barre latérale, mis à jour en temps réel. |
 | 2026-12-14 | E8-4 + E8-5 | Indicateur de saisie (trame WS `typing`, droits d'écriture vérifiés, limité à 1 envoi / 3 s, affiché 6 s, canal ou fil) et présence (premier/dernier socket → `presence.updated` aux co-membres, GET /workspaces/{id}/presence, pastille dans les MP). Vérifié à 2 navigateurs. |
+| 2026-12-14 | E12-1 + E12-2 | Épingles partagées (`messages.pinned_at/pinned_by_id`, import `pinned` / Slack `pinned_to` avec date d'origine, export) et éléments enregistrés personnels (table `saved_messages`) ; migration 0004 ; fenêtre « Messages épinglés » et page « Éléments enregistrés ». Vérifié dans le navigateur. |

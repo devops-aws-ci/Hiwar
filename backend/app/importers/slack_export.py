@@ -171,5 +171,6 @@ def _message(doc: ImportDocument, channel: ImportedChannel, raw: dict[str, Any],
                 for r in raw.get("reactions") or []
                 if r.get("name")
             ],
+            pinned=bool(raw.get("pinned_to")),
         )
     )

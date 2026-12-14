@@ -6,6 +6,7 @@ import { AdminPage } from "@/pages/AdminPage";
 import { AuthPage } from "@/pages/AuthPage";
 import { ChannelPage } from "@/pages/ChannelPage";
 import { HomeRedirect, OnboardingPage, WorkspaceIndex } from "@/pages/HomePages";
+import { SavedPage } from "@/pages/SavedPage";
 import { SearchPage } from "@/pages/SearchPage";
 
 /** Authenticated area: one realtime connection for the whole session. */
@@ -31,6 +32,7 @@ export default function App() {
             <Route index element={<WorkspaceIndex />} />
             <Route path="c/:channelId" element={<ChannelPage />} />
             <Route path="recherche" element={<SearchPage />} />
+            <Route path="enregistres" element={<SavedPage />} />
             <Route path="admin" element={<AdminPage />} />
           </Route>
         </Route>

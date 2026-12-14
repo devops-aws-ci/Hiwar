@@ -34,6 +34,8 @@ class ImportedMessage:
     # external_id of the thread's parent message (None = top-level).
     thread_parent_id: str | None = None
     reactions: list[ImportedReaction] = field(default_factory=list)
+    # Pinned in the source channel (Slack `pinned_to`, Hiwar `pinned`).
+    pinned: bool = False
 
 
 @dataclass

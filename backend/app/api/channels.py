@@ -9,7 +9,7 @@ from app.models import Channel
 from app.schemas.auth import UserOut
 from app.schemas.channel import ChannelArchive, ChannelMembersAdd, ChannelOut, ChannelUpdate
 from app.schemas.message import MessageCreate, MessageOut, MessagePage
-from app.services import channel_service, events, export_service, message_service
+from app.services import bookmark_service, channel_service, events, export_service, message_service
 
 router = APIRouter()
 
@@ -72,6 +72,12 @@ def mark_channel_read(db: DbSession, user: CurrentUser, channel_id: int) -> None
     membership = channel_service.mark_read(db, channel_id, user)
     channel, _ = channel_service.get_readable(db, membership.channel_id, user)
     events.channel_read(user.id, channel.workspace_id, channel.id)
+
+
+@router.get("/{channel_id}/pins", response_model=list[MessageOut])
+def list_pins(db: DbSession, user: CurrentUser, channel_id: int) -> list[MessageOut]:
+    """Pinned messages, most recently pinned first."""
+    return message_service.serialize(db, bookmark_service.list_pins(db, channel_id, user))
 
 
 @router.get("/{channel_id}/export")

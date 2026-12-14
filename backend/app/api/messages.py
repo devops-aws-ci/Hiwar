@@ -11,7 +11,7 @@ from app.schemas.message import (
     ReactionToggle,
     ThreadOut,
 )
-from app.services import events, message_service
+from app.services import bookmark_service, events, message_service
 
 router = APIRouter()
 
@@ -75,3 +75,30 @@ def toggle_reaction(
     out = message_service.serialize_one(db, message)
     events.message_event(db, "reaction.updated", out)
     return out
+
+
+# --- Pins (shared per channel) and saved items (personal) ------------------
+
+
+@router.post("/{message_id}/pin", response_model=MessageOut)
+def pin_message(db: DbSession, user: CurrentUser, message_id: int) -> MessageOut:
+    out = message_service.serialize_one(db, bookmark_service.set_pinned(db, message_id, user, True))
+    events.message_event(db, "message.updated", out)
+    return out
+
+
+@router.delete("/{message_id}/pin", response_model=MessageOut)
+def unpin_message(db: DbSession, user: CurrentUser, message_id: int) -> MessageOut:
+    out = message_service.serialize_one(db, bookmark_service.set_pinned(db, message_id, user, False))
+    events.message_event(db, "message.updated", out)
+    return out
+
+
+@router.post("/{message_id}/save", status_code=status.HTTP_204_NO_CONTENT)
+def save_message(db: DbSession, user: CurrentUser, message_id: int) -> None:
+    bookmark_service.set_saved(db, message_id, user, True)
+
+
+@router.delete("/{message_id}/save", status_code=status.HTTP_204_NO_CONTENT)
+def unsave_message(db: DbSession, user: CurrentUser, message_id: int) -> None:
+    bookmark_service.set_saved(db, message_id, user, False)

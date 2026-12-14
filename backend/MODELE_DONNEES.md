@@ -78,6 +78,8 @@
 | deleted_at | DATETIME NULL | suppression logique (le fil reste cohérent) |
 | reply_count | INTEGER | nombre de réponses non supprimées |
 | last_reply_at | DATETIME NULL | |
+| pinned_at | DATETIME NULL | épingle du canal (partagée) ; import : date d'origine du message |
+| pinned_by_id | FK → users.id, SET NULL, NULL | auteur de l'épingle (NULL si importée) |
 | source | VARCHAR(16) | `native` / `imported` |
 | external_id | VARCHAR(255) NULL | identifiant d'origine (Slack `ts`, id CSV, empreinte) ; **UNIQUE(channel_id, external_id)** → import idempotent |
 | import_batch_id | FK → import_batches.id, SET NULL | lot d'import d'origine |
@@ -87,7 +89,8 @@ pagination keyset chronologique (curseur = `created_at|id` en base64).
 
 Non-lus d'un canal = messages de premier niveau, non supprimés, d'un autre
 auteur, `source = native`, avec `created_at > coalesce(last_read_at, joined_at)`.
-L'historique importé n'est jamais compté comme non lu.
+L'historique importé n'est jamais compté comme non lu. Mentions non lues
+(`mention_count`) : même référence, fils inclus, contenu contenant `<@id>`.
 
 ### reactions
 | Colonne | Type | Notes |
@@ -97,6 +100,14 @@ L'historique importé n'est jamais compté comme non lu.
 | user_id | FK → users.id, CASCADE | |
 | emoji | VARCHAR(64) | emoji unicode ou nom court importé (`:partyparrot:`) |
 | created_at | DATETIME | |
+
+### saved_messages (migration 0004)
+| Colonne | Type | Notes |
+|---|---|---|
+| id | INTEGER PK | |
+| user_id | FK → users.id, CASCADE, index | UNIQUE(user_id, message_id) — élément enregistré personnel |
+| message_id | FK → messages.id, CASCADE, index | |
+| created_at | DATETIME | date d'enregistrement |
 
 ### attachments
 | Colonne | Type | Notes |

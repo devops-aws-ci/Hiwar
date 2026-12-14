@@ -57,6 +57,8 @@ def export_channel(db: Session, channel_id: int, user: User) -> dict[str, Any]:
         }
         if m.edited_at:
             item["edited_at"] = _serialize_utc(m.edited_at)
+        if m.pinned_at:
+            item["pinned"] = True
         if m.id in reactions:
             item["reactions"] = [
                 {"emoji": e, "users": [email(u) for u in ids]} for e, ids in reactions[m.id].items()

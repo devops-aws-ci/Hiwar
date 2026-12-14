@@ -11,6 +11,7 @@ import type {
   MessagePage,
   ProfileUpdatePayload,
   RegisterPayload,
+  SavedItem,
   SearchFilters,
   SearchResult,
   Thread,
@@ -273,6 +274,22 @@ export function postReply(messageId: number, content: string, attachmentIds: num
     `/api/messages/${messageId}/replies`,
     jsonInit("POST", { content, attachment_ids: attachmentIds }),
   );
+}
+
+export function setPinned(messageId: number, pinned: boolean): Promise<Message> {
+  return request<Message>(`/api/messages/${messageId}/pin`, { method: pinned ? "POST" : "DELETE" });
+}
+
+export function fetchPins(channelId: number): Promise<Message[]> {
+  return request<Message[]>(`/api/channels/${channelId}/pins`);
+}
+
+export function setSaved(messageId: number, saved: boolean): Promise<void> {
+  return request<void>(`/api/messages/${messageId}/save`, { method: saved ? "POST" : "DELETE" });
+}
+
+export function fetchSaved(workspaceId: number): Promise<SavedItem[]> {
+  return request<SavedItem[]>(`/api/workspaces/${workspaceId}/saved`);
 }
 
 export function toggleReaction(messageId: number, emoji: string): Promise<Message> {

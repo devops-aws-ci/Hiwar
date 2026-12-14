@@ -1,7 +1,7 @@
 /** Workspace sidebar: channels and direct messages with unread badges. */
 import { useState, type ReactNode } from "react";
 import { NavLink } from "react-router-dom";
-import { ChevronDown, Compass, Hash, Lock, Plus, Search, Settings } from "lucide-react";
+import { Bookmark, ChevronDown, Compass, Hash, Lock, Plus, Search, Settings } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import {
   BrowseChannelsDialog,
@@ -110,6 +110,9 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       <div className="flex-1 overflow-y-auto px-2 pb-4 pt-2">
         <SidebarLink to={`${base}/recherche`}>
           <Search className="h-4 w-4" /> Rechercher
+        </SidebarLink>
+        <SidebarLink to={`${base}/enregistres`}>
+          <Bookmark className="h-4 w-4" /> Éléments enregistrés
         </SidebarLink>
 
         <Section

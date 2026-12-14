@@ -261,6 +261,8 @@ class _Importer:
                 created_at=msg.created_at,
                 updated_at=max(updated_at, msg.created_at),
                 edited_at=msg.edited_at,
+                # The source rarely says when/who pinned: use the original date.
+                pinned_at=msg.created_at if msg.pinned else None,
                 source=MessageSource.imported,
                 external_id=external_id,
                 import_batch_id=self.batch.id,

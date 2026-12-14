@@ -1,11 +1,12 @@
 /** Channel / conversation view: header, timeline, composer, thread panel. */
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { Archive, Hash, Info, Lock, Users } from "lucide-react";
+import { Archive, Hash, Info, Lock, Pin, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar } from "@/components/Avatar";
 import { Composer } from "@/components/messages/Composer";
 import { MessageList } from "@/components/messages/MessageList";
+import { PinnedDialog } from "@/components/messages/PinnedDialog";
 import { ThreadPanel } from "@/components/messages/ThreadPanel";
 import { Button } from "@/components/ui/button";
 import { FullPageSpinner } from "@/components/ui/spinner";
@@ -24,6 +25,7 @@ function ChannelTimeline({ channel, onChannelChanged }: { channel: Channel; onCh
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [pinsOpen, setPinsOpen] = useState(false);
   const { messages, hasMoreBefore, isLoading, isLoadingOlder, error, loadOlder, applyMessage } =
     useChannelMessages(channel.id);
   const threadId = Number(searchParams.get("fil")) || null;
@@ -77,6 +79,10 @@ function ChannelTimeline({ channel, onChannelChanged }: { channel: Channel; onCh
             </h1>
             {channel.topic && <p className="truncate text-xs text-muted-foreground">{channel.topic}</p>}
           </div>
+          <Button variant="ghost" size="icon" onClick={() => setPinsOpen(true)} title="Messages épinglés"
+            aria-label="Messages épinglés">
+            <Pin />
+          </Button>
           <Button variant="ghost" size="sm" onClick={() => setDetailsOpen(true)} title="Détails du canal">
             <Users /> {channel.member_count}
           </Button>
@@ -145,6 +151,13 @@ function ChannelTimeline({ channel, onChannelChanged }: { channel: Channel; onCh
         />
       )}
 
+      <PinnedDialog
+        channelId={channel.id}
+        open={pinsOpen}
+        canWrite={canWrite}
+        onOpenChange={setPinsOpen}
+        onChanged={applyMessage}
+      />
       <ChannelDetailsDialog
         channel={channel}
         open={detailsOpen}

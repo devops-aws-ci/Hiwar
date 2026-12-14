@@ -9,7 +9,7 @@ from app.models.enums import (
     WorkspaceRole,
 )
 from app.models.import_batch import ImportBatch
-from app.models.message import Message, Reaction
+from app.models.message import Message, Reaction, SavedMessage
 from app.models.user import User
 from app.models.workspace import Workspace, WorkspaceMember
 
@@ -24,6 +24,7 @@ __all__ = [
     "Message",
     "MessageSource",
     "Reaction",
+    "SavedMessage",
     "User",
     "Workspace",
     "WorkspaceMember",

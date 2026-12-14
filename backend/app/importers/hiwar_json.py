@@ -8,7 +8,7 @@
       "id": "m1", "author": "a@x.fr", "author_name": "Alice",
       "content": "Bonjour <@b@x.fr>", "created_at": "2021-03-04T10:00:00Z",
       "updated_at": "…", "edited_at": "…",
-      "reactions": [{"emoji": "👍", "users": ["b@x.fr"]}],
+      "reactions": [{"emoji": "👍", "users": ["b@x.fr"]}], "pinned": true,
       "replies": [ …same shape… ]          (or "thread_id": "<parent id>")
     }]
   }]
@@ -118,6 +118,7 @@ def _collect(
             for r in raw.get("reactions") or []
             if isinstance(r, dict) and r.get("emoji")
         ],
+        pinned=raw.get("pinned") is True,
     )
     channel.messages.append(message)
     replies = raw.get("replies") or []

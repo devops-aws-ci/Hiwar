@@ -49,6 +49,8 @@ class MessageOut(BaseModel):
     is_deleted: bool
     reply_count: int
     last_reply_at: UtcDatetime | None
+    pinned_at: UtcDatetime | None = None
+    pinned_by_id: int | None = None
     reactions: list[ReactionSummary] = []
     attachments: list[AttachmentOut] = []
     # User ids referenced by `<@id>` tokens in the content.
@@ -73,3 +75,11 @@ class MessagePage(BaseModel):
 class ThreadOut(BaseModel):
     parent: MessageOut
     replies: list[MessageOut]
+
+
+class SavedItemOut(BaseModel):
+    """A bookmarked message with where it lives and when it was saved."""
+
+    saved_at: UtcDatetime
+    channel_name: str | None
+    message: MessageOut

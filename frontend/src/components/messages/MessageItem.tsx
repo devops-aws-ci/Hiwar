@@ -1,6 +1,6 @@
 /** One message: author line, content, attachments, reactions, hover actions, inline edit. */
 import { useState, type KeyboardEvent, type ReactNode } from "react";
-import { History, MessageSquareText, Pencil, SmilePlus, Trash2 } from "lucide-react";
+import { Bookmark, History, MessageSquareText, Pencil, Pin, SmilePlus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar } from "@/components/Avatar";
 import { AttachmentList } from "@/components/messages/AttachmentList";
@@ -43,7 +43,9 @@ function ActionButton({
 
 export function MessageItem({ message, compact, onOpenThread, onChanged, readOnly }: MessageItemProps) {
   const { user } = useAuth();
-  const { usersById, members, isAdmin } = useWorkspace();
+  const { usersById, members, isAdmin, savedIds, toggleSaved } = useWorkspace();
+  const isSaved = savedIds.has(message.id);
+  const isPinned = message.pinned_at !== null;
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState("");
   const isOwn = message.user.id === user?.id;
@@ -81,6 +83,17 @@ export function MessageItem({ message, compact, onOpenThread, onChanged, readOnl
     if (window.confirm("Supprimer ce message ?")) void run(() => api.deleteMessage(message.id));
   };
 
+  const togglePin = () => void run(() => api.setPinned(message.id, !isPinned));
+
+  const toggleSave = async () => {
+    try {
+      await toggleSaved(message.id);
+      toast.success(isSaved ? "Retiré des éléments enregistrés." : "Message enregistré.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Action impossible.");
+    }
+  };
+
   const react = (emoji: string) => void run(() => api.toggleReaction(message.id, emoji));
 
   const importTitle = imported
@@ -94,6 +107,7 @@ export function MessageItem({ message, compact, onOpenThread, onChanged, readOnl
         "group relative flex gap-3 px-5 py-0.5 hover:bg-muted/60",
         !compact && "mt-2 pt-1.5",
         message.mentions.includes(user?.id ?? -1) && "border-l-2 border-amber-400 bg-amber-50/60",
+        (isPinned || isSaved) && "bg-amber-50/40",
       )}
     >
       <div className="w-9 shrink-0">
@@ -110,6 +124,24 @@ export function MessageItem({ message, compact, onOpenThread, onChanged, readOnl
       </div>
 
       <div className="min-w-0 flex-1">
+        {!message.is_deleted && (isPinned || isSaved) && (
+          <div className="flex items-center gap-3 text-xs text-muted-foreground">
+            {isPinned && (
+              <span className="flex items-center gap-1">
+                <Pin className="h-3 w-3 text-amber-600" />
+                Épinglé
+                {message.pinned_by_id !== null && usersById.get(message.pinned_by_id)
+                  ? ` par ${usersById.get(message.pinned_by_id)?.display_name ?? ""}`
+                  : ""}
+              </span>
+            )}
+            {isSaved && (
+              <span className="flex items-center gap-1">
+                <Bookmark className="h-3 w-3 text-rose-600" /> Enregistré
+              </span>
+            )}
+          </div>
+        )}
         {!compact && (
           <div className="flex items-baseline gap-2">
             <span className="font-semibold">{message.user.display_name}</span>
@@ -204,27 +236,37 @@ export function MessageItem({ message, compact, onOpenThread, onChanged, readOnl
         )}
       </div>
 
-      {!message.is_deleted && !isEditing && !readOnly && (
+      {!message.is_deleted && !isEditing && (
         <div className="absolute -top-3 right-4 hidden items-center rounded-md border bg-background shadow-sm group-hover:flex">
-          <EmojiPicker
-            onSelect={react}
-            trigger={
-              <Button variant="ghost" size="icon" className="h-7 w-7" title="Réagir" aria-label="Réagir">
-                <SmilePlus />
-              </Button>
-            }
-          />
-          {onOpenThread && (
+          {!readOnly && (
+            <EmojiPicker
+              onSelect={react}
+              trigger={
+                <Button variant="ghost" size="icon" className="h-7 w-7" title="Réagir" aria-label="Réagir">
+                  <SmilePlus />
+                </Button>
+              }
+            />
+          )}
+          <ActionButton label={isSaved ? "Retirer des éléments enregistrés" : "Enregistrer"} onClick={() => void toggleSave()}>
+            <Bookmark className={cn(isSaved && "fill-rose-600 text-rose-600")} />
+          </ActionButton>
+          {!readOnly && (
+            <ActionButton label={isPinned ? "Désépingler" : "Épingler au canal"} onClick={togglePin}>
+              <Pin className={cn(isPinned && "fill-amber-500 text-amber-600")} />
+            </ActionButton>
+          )}
+          {onOpenThread && !readOnly && (
             <ActionButton label="Répondre dans le fil" onClick={() => onOpenThread(message)}>
               <MessageSquareText />
             </ActionButton>
           )}
-          {isOwn && (
+          {isOwn && !readOnly && (
             <ActionButton label="Modifier" onClick={startEdit}>
               <Pencil />
             </ActionButton>
           )}
-          {(isOwn || isAdmin) && (
+          {(isOwn || isAdmin) && !readOnly && (
             <ActionButton label="Supprimer" onClick={remove}>
               <Trash2 className="text-destructive" />
             </ActionButton>
