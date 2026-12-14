@@ -91,7 +91,7 @@ Tous les endpoints sont préfixés par `/api` et (sauf auth/health) exigent
 | POST / DELETE | `/messages/{id}/save` | Enregistrer / retirer un élément (personnel, idempotent) |
 | POST | `/workspaces/{id}/attachments` | Téléverser une pièce jointe (multipart `file`, 10 Mo max) |
 | GET / POST | `/workspaces/{id}/imports` | Journal des imports / **importer d'anciens messages** (admin ; multipart `file`, `format`, `dry_run`) — voir [`docs/IMPORT.md`](docs/IMPORT.md) |
-| GET | `/workspaces/{id}/search` | Recherche (`q` : tous les mots, + `channel_id`, `author_id`, `date_from`, `date_to`, `limit`, `offset`) dans les canaux lisibles |
+| GET | `/workspaces/{id}/search` | Recherche (`q` : tous les mots, + `channel_id`, `author_id`, `date_from`, `date_to`, `limit`, `offset`) dans les canaux lisibles — index FTS5 : préfixes de mots, insensible à la casse et aux accents |
 | WS | `/ws?token=<jwt>` | Flux temps réel : `message.created/updated/deleted`, `reaction.updated`, `channel.updated`, `channel.read`, `workspace.updated`, `presence.updated`, `typing` ; client → serveur : `ping` → `pong`, `{"type":"typing","channel_id","parent_id"}` |
 
 ### Temps réel

@@ -92,6 +92,16 @@ auteur, `source = native`, avec `created_at > coalesce(last_read_at, joined_at)`
 L'historique importé n'est jamais compté comme non lu. Mentions non lues
 (`mention_count`) : même référence, fils inclus, contenu contenant `<@id>`.
 
+### messages_fts (migration 0005, SQLite FTS5)
+Table virtuelle *external content* sur `messages.content` (`rowid = messages.id`),
+tokenizer `unicode61 remove_diacritics 2` (insensible à la casse et aux
+accents), maintenue par trois triggers (`messages_fts_ai/ad/au`) : routes,
+import d'historique et CLI sont indexés sans code applicatif. Recherche :
+chaque terme = préfixe de mot, entre guillemets (aucun opérateur FTS
+injectable) ; termes sans lettre ni chiffre → `LIKE`. ⚠️ Une migration
+*batch* qui recrée `messages` supprime les triggers : rappeler
+`app.db.fts.create_fts()`.
+
 ### reactions
 | Colonne | Type | Notes |
 |---|---|---|

@@ -36,3 +36,27 @@ def test_search_filters(client, workspace, general, auth_headers, other_auth_hea
     assert [h["message"]["content"] for h in r["items"]] == ["budget Bob"]
     r = client.get(url, headers=auth_headers, params={"q": "budget", "date_to": "2000-01-01T00:00:00Z"}).json()
     assert r["total"] == 0
+
+
+def test_search_fts_accents_prefix_and_safety(client, workspace, general, auth_headers, other_auth_headers):
+    _post(client, auth_headers, general["id"], "Réunion d'équipe demain")
+    _post(client, auth_headers, general["id"], "Rien à voir")
+    url = f"/api/workspaces/{workspace['id']}/search"
+
+    def total(q):
+        r = client.get(url, headers=other_auth_headers, params={"q": q})
+        assert r.status_code == 200, r.text
+        return r.json()["total"]
+
+    assert total("equipe") == 1          # accent-insensitive
+    assert total("REUN") == 1            # word prefix
+    assert total("équipe rien") == 0     # every term must match
+    # FTS operators in user input are treated as plain text, never as syntax.
+    assert total('equipe OR rien') == 0
+    assert total('"equipe') == 1
+    assert total("content:rien") == 0
+    assert total("NEAR(") == 0
+    # Edits are re-indexed by the triggers.
+    msg = client.get(f"/api/channels/{general['id']}/messages", headers=auth_headers).json()["items"][-1]
+    client.patch(f"/api/messages/{msg['id']}", headers=auth_headers, json={"content": "Totalement différent"})
+    assert total("rien") == 0 and total("totalement") == 1

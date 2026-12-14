@@ -24,6 +24,11 @@ config.set_main_option("sqlalchemy.url", get_settings().database_url)
 target_metadata = Base.metadata
 
 
+def include_object(obj, name, type_, reflected, compare_to):  # noqa: ANN001
+    """Hide the FTS5 index (virtual table + shadow tables) from autogenerate."""
+    return not (type_ == "table" and name is not None and name.startswith("messages_fts"))
+
+
 def run_migrations_offline() -> None:
     """Emit SQL to stdout instead of executing (alembic --sql)."""
     url = config.get_main_option("sqlalchemy.url")
@@ -53,6 +58,7 @@ def run_migrations_online() -> None:
             # Required on SQLite: ALTERs are replayed through a table copy.
             render_as_batch=True,
             compare_type=True,
+            include_object=include_object,
         )
         with context.begin_transaction():
             context.run_migrations()

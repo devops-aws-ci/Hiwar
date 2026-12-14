@@ -138,7 +138,7 @@ Toute la conception du modèle de messages part de cette exigence :
 | ID | Item | Statut |
 |---|---|---|
 | E10-1 | Recherche plein texte dans les canaux accessibles (filtres canal, auteur, dates) | ✅ |
-| E10-2 | Index FTS5 SQLite | ⬜ |
+| E10-2 | Index FTS5 SQLite | ✅ |
 
 ### E11 — Fichiers
 | ID | Item | Statut |
@@ -176,3 +176,4 @@ Toute la conception du modèle de messages part de cette exigence :
 | 2026-12-14 | E0-CI | CI/CD alignée sur tikka.io : tests + build artefact + déploiement EC2 via S3/SSM (ignoré tant que les secrets AWS sont absents) ; script de déploiement accepte le dist/ de la CI. |
 | 2026-12-14 | E12-5 | Mode sombre : jetons `.dark`, variantes des couleurs codées en dur, choix Clair / Sombre / Système dans le menu du compte (localStorage, suit l'OS par défaut). |
 | 2026-12-14 | E12-3 | Notifications navigateur (opt-in dans le menu du compte) pour les messages directs et mentions, sauf si l'onglet est visible sur ce canal ; clic → ouvre le canal / fil. Vérifié (mention + nouveau MP notifiés, message ordinaire ignoré). |
+| 2026-12-14 | E10-2 | Index FTS5 (`messages_fts`, migration 0005, triggers → messages natifs ET importés indexés, historique existant réindexé) : recherche par préfixe insensible casse/accents, saisie protégée contre la syntaxe FTS, repli LIKE hors SQLite. |

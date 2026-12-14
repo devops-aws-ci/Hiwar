@@ -19,6 +19,8 @@ from sqlalchemy import create_engine, event  # noqa: E402
 from sqlalchemy.orm import sessionmaker  # noqa: E402
 from sqlalchemy.pool import StaticPool  # noqa: E402
 
+from app.db.fts import create_fts  # noqa: E402
+
 from app.core.security import hash_password  # noqa: E402
 from app.db import session as db_session  # noqa: E402
 from app.db.base import Base  # noqa: E402
@@ -50,6 +52,8 @@ def session_factory(monkeypatch):
         cursor.close()
 
     Base.metadata.create_all(engine)
+    with engine.begin() as connection:
+        create_fts(connection)
     factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
     # Code paths that open their own session (WebSocket endpoint) must also
     # hit the per-test database.

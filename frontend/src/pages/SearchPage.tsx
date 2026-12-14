@@ -68,7 +68,7 @@ export function SearchPage() {
         <h1 className="text-xl font-semibold">Rechercher</h1>
         <form onSubmit={submit} className="space-y-3 rounded-lg border bg-background p-4">
           <div className="flex gap-2">
-            <Input autoFocus placeholder="Mots à rechercher (tous doivent apparaître)" value={q}
+            <Input autoFocus placeholder="Mots à rechercher (début de mot, accents ignorés)" value={q}
               onChange={(e) => setQ(e.target.value)} />
             <Button type="submit" disabled={busy || !q.trim()}>
               {busy ? <Spinner className="text-primary-foreground" /> : <Search />} Rechercher

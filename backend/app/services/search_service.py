@@ -1,21 +1,25 @@
 """Full-text-ish message search across the channels a user can read.
 
-Every whitespace-separated term must appear (case-insensitive LIKE with
-escaped wildcards). Results are newest first. A SQLite FTS5 index is the
-planned upgrade for large histories (backlog E10-2).
+Every whitespace-separated term must match. With the SQLite FTS5 index
+(app/db/fts.py, migration 0005) a term matches a word prefix, ignoring case
+and accents; without it (other databases), a case-insensitive substring
+(LIKE with escaped wildcards). Results are newest first.
 """
+import re
 from datetime import datetime
 
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import and_, func, or_, select, text
 from sqlalchemy.orm import Session
 
 from app.core.time import to_naive_utc
+from app.db.fts import FTS_TABLE, fts_available, match_query
 from app.models import Channel, ChannelKind, ChannelMember, Message, User
 from app.schemas.search import SearchHit, SearchResult
 from app.services import message_service, workspace_service
 from app.services.errors import ValidationError
 
 MAX_TERMS = 8
+_WORD = re.compile(r"[^\W_]")  # a letter or digit
 
 
 def _escape(term: str) -> str:
@@ -47,8 +51,22 @@ def search(
     conditions = [
         Message.channel_id.in_(readable),
         Message.deleted_at.is_(None),
-        *[func.lower(Message.content).like(f"%{_escape(t.lower())}%", escape="\\") for t in terms],
     ]
+    # Punctuation-only terms ("%", "_") have no FTS token: substring match.
+    word_terms = [t for t in terms if _WORD.search(t)]
+    like_terms = terms
+    if word_terms and fts_available(db.connection()):
+        like_terms = [t for t in terms if not _WORD.search(t)]
+        conditions.append(
+            Message.id.in_(
+                select(text("rowid")).select_from(text(FTS_TABLE)).where(
+                    text(f"{FTS_TABLE} MATCH :fts_query")
+                ).params(fts_query=match_query(word_terms))
+            )
+        )
+    conditions.extend(
+        func.lower(Message.content).like(f"%{_escape(t.lower())}%", escape="\\") for t in like_terms
+    )
     if channel_id is not None:
         conditions.append(Message.channel_id == channel_id)
     if author_id is not None:
