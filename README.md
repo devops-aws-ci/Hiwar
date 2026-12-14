@@ -64,6 +64,8 @@ Tous les endpoints sont préfixés par `/api` et (sauf auth/health) exigent
 | GET | `/auth/me` | Profil courant |
 | PATCH | `/auth/me` | Mise à jour du profil |
 | POST | `/auth/me/password` | Changement de mot de passe |
+| POST | `/auth/claim/preview` | Public : auteur visé par un lien de réclamation (`{token}`) |
+| POST | `/auth/claim` | Connecté : rattacher l'historique d'un auteur importé à son compte (fusion) |
 | GET / POST | `/workspaces` | Mes espaces / créer un espace (crée `#general`) |
 | POST | `/workspaces/join` | Rejoindre via code d'invitation |
 | GET / PATCH | `/workspaces/{id}` | Détail (code visible des admins) / modifier (admin) |
@@ -71,6 +73,8 @@ Tous les endpoints sont préfixés par `/api` et (sauf auth/health) exigent
 | GET / POST | `/workspaces/{id}/members` | Membres / ajouter par email (admin) |
 | GET | `/workspaces/{id}/presence` | Membres connectés (`online_user_ids`) — instantané, mis à jour ensuite par `presence.updated` |
 | GET | `/workspaces/{id}/saved` | Mes éléments enregistrés dans l'espace (accès perdu ou message supprimé → masqué) |
+| GET | `/workspaces/{id}/imported-authors` | Admin : auteurs importés non réclamés + nombre de messages |
+| POST | `/workspaces/{id}/imported-authors/{user_id}/claim-link` | Admin : lien de réclamation signé (14 j, usage unique de fait) |
 | PATCH / DELETE | `/workspaces/{id}/members/{user_id}` | Changer le rôle / retirer (ou quitter soi-même) |
 | GET / POST | `/workspaces/{id}/channels` | Mes canaux + conversations (barre latérale, non-lus `unread_count`, mentions non lues `mention_count`) / créer un canal |
 | GET | `/workspaces/{id}/channels/browse` | Canaux publics de l'espace |

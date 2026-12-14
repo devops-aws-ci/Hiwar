@@ -59,7 +59,7 @@ Toute la conception du modèle de messages part de cette exigence :
 | E1-3 | Mise à jour du profil (nom, titre, statut texte, couleur d'avatar) | ✅ |
 | E1-4 | Utilisateurs importés non connectables (mot de passe NULL) | ✅ |
 | E1-5 | Changement de mot de passe | ✅ |
-| E1-6 | Réclamation d'un compte importé (invitation par email) | ⬜ |
+| E1-6 | Réclamation d'un compte importé (invitation par email) | ✅ |
 
 ### E2 — Espaces de travail (workspaces) & membres
 | ID | Item | Statut |
@@ -179,3 +179,4 @@ Toute la conception du modèle de messages part de cette exigence :
 | 2026-12-14 | E10-2 | Index FTS5 (`messages_fts`, migration 0005, triggers → messages natifs ET importés indexés, historique existant réindexé) : recherche par préfixe insensible casse/accents, saisie protégée contre la syntaxe FTS, repli LIKE hors SQLite. |
 | 2026-12-14 | E9-10 | Pièces jointes de l'export Slack (`__uploads/<id>/<nom>`) importées comme vraies pièces jointes à la date d'origine ; refusées/absentes → ligne « 📎 nom » + journal ; simulation sans écriture disque ; fichiers supprimés si l'import échoue. |
 | 2026-12-14 | E12-6 | PWA installable (vite-plugin-pwa comme tikka.io) : manifeste FR, icônes 192/512/maskable + apple-touch, service worker qui ne précache que le shell (jamais /api ni /uploads), mise à jour auto ; nginx : sw.js/manifest/index.html sans cache, assets immuables. |
+| 2026-12-14 | E1-6 | Réclamation des auteurs importés : liste admin + lien signé (jeton à usage dédié, refusé comme jeton d'accès ; pas de SMTP → lien à transmettre), page /reclamer : inscription qui reprend l'auteur, ou fusion dans un compte existant (messages, réactions, membres, épingles, mentions réécrites). Vérifié dans le navigateur. |

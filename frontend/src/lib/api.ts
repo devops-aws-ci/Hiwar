@@ -4,8 +4,10 @@ import type {
   Channel,
   ChannelCreatePayload,
   ChannelUpdatePayload,
+  ClaimPreview,
   ImportBatch,
   ImportFormat,
+  ImportedAuthor,
   Member,
   Message,
   MessagePage,
@@ -150,6 +152,25 @@ export function updateWorkspace(
 
 export function regenerateInviteCode(id: number): Promise<Workspace> {
   return request<Workspace>(`/api/workspaces/${id}/invite-code`, { method: "POST" });
+}
+
+export function fetchImportedAuthors(workspaceId: number): Promise<ImportedAuthor[]> {
+  return request<ImportedAuthor[]>(`/api/workspaces/${workspaceId}/imported-authors`);
+}
+
+export function createClaimLink(workspaceId: number, userId: number): Promise<{ token: string; expires_at: string }> {
+  return request<{ token: string; expires_at: string }>(
+    `/api/workspaces/${workspaceId}/imported-authors/${userId}/claim-link`,
+    { method: "POST" },
+  );
+}
+
+export function previewClaim(token: string): Promise<ClaimPreview> {
+  return request<ClaimPreview>("/api/auth/claim/preview", jsonInit("POST", { token }));
+}
+
+export function claimIntoMyAccount(token: string): Promise<void> {
+  return request<void>("/api/auth/claim", jsonInit("POST", { token }));
 }
 
 export function fetchPresence(workspaceId: number): Promise<{ online_user_ids: number[] }> {

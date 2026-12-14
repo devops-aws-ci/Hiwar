@@ -22,6 +22,20 @@ export interface RegisterPayload {
   password: string;
   display_name: string;
   full_name?: string | null;
+  /** Claim link of an imported author: the account takes over its history. */
+  claim_token?: string;
+}
+
+export interface ClaimPreview {
+  display_name: string;
+  full_name: string | null;
+  message_count: number;
+  workspaces: string[];
+}
+
+export interface ImportedAuthor {
+  user: User;
+  message_count: number;
 }
 
 export interface ProfileUpdatePayload {

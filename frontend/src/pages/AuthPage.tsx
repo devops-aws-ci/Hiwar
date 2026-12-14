@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +15,10 @@ interface AuthPageProps {
 export function AuthPage({ mode }: AuthPageProps) {
   const { login, register, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  // Internal path to return to after signing in (e.g. a claim link).
+  const suiteParam = params.get("suite");
+  const suite = suiteParam?.startsWith("/") && !suiteParam.startsWith("//") ? suiteParam : "/";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
@@ -22,7 +26,7 @@ export function AuthPage({ mode }: AuthPageProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isLogin = mode === "login";
 
-  if (isAuthenticated) return <Navigate to="/" replace />;
+  if (isAuthenticated) return <Navigate to={suite} replace />;
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -35,7 +39,7 @@ export function AuthPage({ mode }: AuthPageProps) {
       } else {
         await register({ email: normalized, password, display_name: displayName.trim() });
       }
-      navigate("/", { replace: true });
+      navigate(suite, { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Opération impossible.");
     } finally {

@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Navigate } from "react-router-dom";
 import { Copy, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
+import { ImportedAuthorsPanel } from "@/components/admin/ImportedAuthorsPanel";
 import { ImportPanel } from "@/components/admin/ImportPanel";
 import { Avatar } from "@/components/Avatar";
 import { Button } from "@/components/ui/button";
@@ -173,6 +174,7 @@ export function AdminPage() {
         </section>
 
         <ImportPanel />
+        <ImportedAuthorsPanel />
       </div>
     </div>
   );

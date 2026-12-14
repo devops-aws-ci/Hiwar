@@ -107,3 +107,19 @@ du canal) produit un fichier au **format JSON natif** ci-dessus : dates
 d'origine, éditions, fils (`replies`), réactions et mentions (réécrites en
 `<@email>`). Ce fichier se ré-importe tel quel dans un autre espace, sans
 perte ; ré-importé dans le même canal, il est ignoré (idempotence par `id`).
+
+## Réclamer un auteur importé
+
+Les auteurs d'un historique importé sont des comptes **sans mot de passe**.
+Pour qu'une personne récupère ses anciens messages :
+
+- si l'import connaissait son **email réel**, il suffit qu'elle s'inscrive
+  avec cet email ;
+- sinon (export Slack sans email, bots…), un admin ouvre *Administration →
+  Auteurs importés* et copie un **lien de réclamation** (`/reclamer?jeton=…`,
+  valable 14 jours) qu'il lui transmet. Sur ce lien, elle **crée son compte**
+  (l'auteur importé devient son compte, avec l'email de son choix) ou, si elle
+  a déjà un compte, se connecte et **rattache** l'historique : messages,
+  réactions, épingles, conversations et mentions (`<@id>` réécrits) lui sont
+  transférés, puis l'auteur importé est supprimé. Les dates d'origine ne
+  changent pas.

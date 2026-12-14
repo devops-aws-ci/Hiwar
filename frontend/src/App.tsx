@@ -5,6 +5,7 @@ import { RealtimeProvider } from "@/hooks/useRealtime";
 import { AdminPage } from "@/pages/AdminPage";
 import { AuthPage } from "@/pages/AuthPage";
 import { ChannelPage } from "@/pages/ChannelPage";
+import { ClaimPage } from "@/pages/ClaimPage";
 import { HomeRedirect, OnboardingPage, WorkspaceIndex } from "@/pages/HomePages";
 import { SavedPage } from "@/pages/SavedPage";
 import { SearchPage } from "@/pages/SearchPage";
@@ -18,12 +19,13 @@ function RealtimeLayout() {
   );
 }
 
-/** Route table: /login and /inscription are public, the rest requires a session. */
+/** Route table: /login, /inscription and /reclamer are public, the rest requires a session. */
 export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<AuthPage mode="login" />} />
       <Route path="/inscription" element={<AuthPage mode="register" />} />
+      <Route path="/reclamer" element={<ClaimPage />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<RealtimeLayout />}>
           <Route path="/" element={<HomeRedirect />} />

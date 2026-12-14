@@ -18,6 +18,32 @@ class RegisterPayload(BaseModel):
     password: str = Field(min_length=8, max_length=128)
     display_name: str = Field(min_length=1, max_length=80)
     full_name: str | None = Field(default=None, max_length=255)
+    # Claim link of an imported author (backlog E1-6): the new account takes
+    # over that author's imported history.
+    claim_token: str | None = Field(default=None, max_length=1024)
+
+
+class ClaimToken(BaseModel):
+    token: str = Field(min_length=1, max_length=1024)
+
+
+class ClaimPreview(BaseModel):
+    """What a claim link gives access to (shown before claiming)."""
+
+    display_name: str
+    full_name: str | None
+    message_count: int
+    workspaces: list[str]
+
+
+class ClaimLinkOut(BaseModel):
+    token: str
+    expires_at: UtcDatetime
+
+
+class ImportedAuthorOut(BaseModel):
+    user: "UserOut"
+    message_count: int
 
 
 class UserOut(BaseModel):
@@ -54,3 +80,6 @@ class ProfileUpdate(BaseModel):
 class PasswordChange(BaseModel):
     current_password: str
     new_password: str = Field(min_length=8, max_length=128)
+
+
+ImportedAuthorOut.model_rebuild()

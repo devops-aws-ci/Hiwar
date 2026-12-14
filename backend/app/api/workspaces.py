@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import CurrentUser, DbSession
 from app.models import WorkspaceMember, WorkspaceRole
+from app.schemas.auth import ClaimLinkOut, ImportedAuthorOut
 from app.schemas.channel import ChannelCreate, ChannelOut, DirectMessageOpen
 from app.schemas.message import AttachmentOut, SavedItemOut
 from app.schemas.search import SearchResult
@@ -23,6 +24,7 @@ from app.schemas.workspace import (
 from app.services import (
     attachment_service,
     bookmark_service,
+    claim_service,
     channel_service,
     events,
     search_service,
@@ -110,6 +112,20 @@ def get_presence(db: DbSession, user: CurrentUser, workspace_id: int) -> Presenc
     workspace_service.get_membership(db, workspace_id, user)
     member_ids = [m.user_id for m in workspace_service.list_members(db, workspace_id)]
     return PresenceOut(online_user_ids=manager.online_user_ids(member_ids))
+
+
+@router.get("/{workspace_id}/imported-authors", response_model=list[ImportedAuthorOut])
+def list_imported_authors(db: DbSession, user: CurrentUser, workspace_id: int) -> list[ImportedAuthorOut]:
+    """Admins: imported (unclaimed) authors, with their message counts."""
+    membership = workspace_service.get_membership(db, workspace_id, user)
+    return claim_service.list_imported_authors(db, membership)
+
+
+@router.post("/{workspace_id}/imported-authors/{user_id}/claim-link", response_model=ClaimLinkOut)
+def create_claim_link(db: DbSession, user: CurrentUser, workspace_id: int, user_id: int) -> ClaimLinkOut:
+    """Admins: signed link letting a person take over an imported author."""
+    membership = workspace_service.get_membership(db, workspace_id, user)
+    return claim_service.create_link(db, membership, user_id)
 
 
 @router.post(

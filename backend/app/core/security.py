@@ -45,5 +45,28 @@ def decode_access_token(token: str) -> str | None:
         payload = jwt.decode(token, settings.secret_key, algorithms=[settings.jwt_algorithm])
     except JWTError:
         return None
+    # Purpose tokens (claim links…) must never authenticate API calls.
+    if payload.get("typ") is not None:
+        return None
     sub = payload.get("sub")
     return str(sub) if sub is not None else None
+
+
+def create_purpose_token(subject: str, purpose: str, expires_minutes: int) -> tuple[str, datetime]:
+    """Signed single-purpose token (e.g. "claim"); rejected as an access token."""
+    settings = get_settings()
+    expire = datetime.now(timezone.utc) + timedelta(minutes=expires_minutes)
+    payload = {"sub": subject, "exp": expire, "typ": purpose}
+    return jwt.encode(payload, settings.secret_key, algorithm=settings.jwt_algorithm), expire
+
+
+def decode_purpose_token(token: str, purpose: str) -> str | None:
+    """Return `sub` if the token is valid, unexpired and of the given purpose."""
+    settings = get_settings()
+    try:
+        payload = jwt.decode(token, settings.secret_key, algorithms=[settings.jwt_algorithm])
+    except JWTError:
+        return None
+    if payload.get("typ") != purpose or payload.get("sub") is None:
+        return None
+    return str(payload["sub"])

@@ -36,7 +36,17 @@ def register(db: Session, payload: RegisterPayload) -> User:
     """
     email = normalize_email(payload.email)
     existing = get_by_email(db, email)
-    if existing is not None and not existing.is_imported:
+    if payload.claim_token:
+        # Claim link: the targeted imported author becomes this account,
+        # whatever placeholder email the import gave it.
+        from app.services import claim_service  # local import: avoids a cycle
+
+        claimed = claim_service.resolve(db, payload.claim_token)
+        if existing is not None and existing.id != claimed.id:
+            raise ConflictError("Un compte existe déjà avec cet email : connectez-vous pour rattacher l'historique.")
+        claimed.email = email
+        existing = claimed
+    elif existing is not None and not existing.is_imported:
         raise ConflictError("Un compte existe déjà avec cet email.")
 
     user = existing or User(email=email, avatar_color=random.choice(AVATAR_COLORS))
