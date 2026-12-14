@@ -154,7 +154,7 @@ Toute la conception du modèle de messages part de cette exigence :
 | E12-3 | Notifications navigateur | ✅ |
 | E12-4 | Export d'un canal (JSON natif — symétrique de l'import) | ✅ |
 | E12-5 | Mode sombre | ✅ |
-| E12-6 | PWA installable | ⬜ |
+| E12-6 | PWA installable | ✅ |
 
 ---
 
@@ -178,3 +178,4 @@ Toute la conception du modèle de messages part de cette exigence :
 | 2026-12-14 | E12-3 | Notifications navigateur (opt-in dans le menu du compte) pour les messages directs et mentions, sauf si l'onglet est visible sur ce canal ; clic → ouvre le canal / fil. Vérifié (mention + nouveau MP notifiés, message ordinaire ignoré). |
 | 2026-12-14 | E10-2 | Index FTS5 (`messages_fts`, migration 0005, triggers → messages natifs ET importés indexés, historique existant réindexé) : recherche par préfixe insensible casse/accents, saisie protégée contre la syntaxe FTS, repli LIKE hors SQLite. |
 | 2026-12-14 | E9-10 | Pièces jointes de l'export Slack (`__uploads/<id>/<nom>`) importées comme vraies pièces jointes à la date d'origine ; refusées/absentes → ligne « 📎 nom » + journal ; simulation sans écriture disque ; fichiers supprimés si l'import échoue. |
+| 2026-12-14 | E12-6 | PWA installable (vite-plugin-pwa comme tikka.io) : manifeste FR, icônes 192/512/maskable + apple-touch, service worker qui ne précache que le shell (jamais /api ni /uploads), mise à jour auto ; nginx : sw.js/manifest/index.html sans cache, assets immuables. |
