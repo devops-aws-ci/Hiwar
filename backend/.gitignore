@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+hiwar-env/
+*.db
+*.db.bak*
+.env
+.env.*
+!.env.exemple
+uploads/
+.pytest_cache/

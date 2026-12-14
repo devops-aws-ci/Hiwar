@@ -1,0 +1,58 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Design tokens (shadcn/ui convention).
+   Primary = aubergine (team-chat look), sidebar = deep plum. */
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 240 10% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 12%;
+    --primary: 300 55% 22%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 10% 95%;
+    --secondary-foreground: 240 10% 20%;
+    --muted: 240 10% 96%;
+    --muted-foreground: 240 5% 45%;
+    --accent: 200 80% 95%;
+    --accent-foreground: 205 80% 30%;
+    --destructive: 0 74% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 8% 90%;
+    --input: 240 8% 86%;
+    --ring: 205 85% 45%;
+    --radius: 0.5rem;
+
+    --sidebar: 300 50% 15%;
+    --sidebar-foreground: 300 15% 88%;
+    --sidebar-muted: 300 12% 65%;
+    --sidebar-active: 205 85% 40%;
+    --sidebar-hover: 300 40% 22%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+}
+
+@layer components {
+  /* @mention highlight inside rendered messages. */
+  .mention {
+    @apply rounded bg-sky-100 px-0.5 font-medium text-sky-800;
+  }
+  .mention-self {
+    @apply bg-amber-100 text-amber-900;
+  }
+}

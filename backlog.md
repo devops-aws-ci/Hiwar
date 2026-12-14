@@ -42,23 +42,23 @@ Toute la conception du modèle de messages part de cette exigence :
 ### E0 — Socle technique
 | ID | Item | Statut |
 |---|---|---|
-| E0-1 | Arborescence monorepo `backend/` `frontend/` `ops/` `docs/` | ⬜ |
-| E0-2 | Backend FastAPI : config pydantic-settings, session SQLAlchemy, Base avec naming convention, logging, `/api/health` | ⬜ |
-| E0-3 | Alembic (`render_as_batch=True`), première migration | ⬜ |
-| E0-4 | Tests pytest : base SQLite en mémoire, fixtures client/auth | ⬜ |
-| E0-5 | Frontend Vite + React + TS strict + Tailwind + composants shadcn maison | ⬜ |
-| E0-6 | `CLAUDE.md`, `README.md`, `backend/MODELE_DONNEES.md` | ⬜ |
-| E0-7 | CI GitHub Actions (pytest + build front) | ⬜ |
-| E0-8 | Ops : nginx (proxy `/api` + WebSocket `/api/ws`), systemd, script de redéploiement | ⬜ |
+| E0-1 | Arborescence monorepo `backend/` `frontend/` `ops/` `docs/` | ✅ |
+| E0-2 | Backend FastAPI : config pydantic-settings, session SQLAlchemy, Base avec naming convention, logging, `/api/health` | ✅ |
+| E0-3 | Alembic (`render_as_batch=True`), première migration | ✅ |
+| E0-4 | Tests pytest : base SQLite en mémoire, fixtures client/auth | ✅ |
+| E0-5 | Frontend Vite + React + TS strict + Tailwind + composants shadcn maison | ✅ |
+| E0-6 | `CLAUDE.md`, `README.md`, `backend/MODELE_DONNEES.md` | ✅ |
+| E0-7 | CI GitHub Actions (pytest + build front) | ✅ |
+| E0-8 | Ops : nginx (proxy `/api` + WebSocket `/api/ws`), systemd, script de redéploiement | ✅ |
 
 ### E1 — Authentification & profils
 | ID | Item | Statut |
 |---|---|---|
-| E1-1 | Inscription (`POST /api/auth/register`) email + mot de passe + nom affiché | ⬜ |
-| E1-2 | Connexion JWT (OAuth2 password flow), `GET /api/auth/me` | ⬜ |
-| E1-3 | Mise à jour du profil (nom, titre, statut texte, couleur d'avatar) | ⬜ |
-| E1-4 | Utilisateurs importés non connectables (mot de passe NULL) | ⬜ |
-| E1-5 | Changement de mot de passe | ⬜ |
+| E1-1 | Inscription (`POST /api/auth/register`) email + mot de passe + nom affiché | ✅ |
+| E1-2 | Connexion JWT (OAuth2 password flow), `GET /api/auth/me` | ✅ |
+| E1-3 | Mise à jour du profil (nom, titre, statut texte, couleur d'avatar) | ✅ |
+| E1-4 | Utilisateurs importés non connectables (mot de passe NULL) | ✅ |
+| E1-5 | Changement de mot de passe | ✅ |
 | E1-6 | Réclamation d'un compte importé (invitation par email) | ⬜ |
 
 ### E2 — Espaces de travail (workspaces) & membres
@@ -163,3 +163,4 @@ Toute la conception du modèle de messages part de cette exigence :
 | Date | Étape | Détail |
 |---|---|---|
 | 2026-12-14 | Backlog | Rédaction du backlog et de la règle d'import. |
+| 2026-12-14 | E0 + E1 | Socle backend/frontend/ops/CI repris de tikka ; auth JWT, inscription (réclame un utilisateur importé), profil, mot de passe. |

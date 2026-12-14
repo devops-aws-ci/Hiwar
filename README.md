@@ -1,1 +1,60 @@
 # Hiwar
+
+Messagerie d'équipe (équivalent Slack) : espaces de travail, canaux publics et
+privés, messages directs, fils de discussion, réactions, temps réel, recherche,
+pièces jointes — et **import d'anciens messages** en conservant leurs dates de
+création et de modification d'origine.
+
+Avancement : voir [`backlog.md`](backlog.md).
+
+## Démarrage rapide (dev)
+
+```bash
+# Backend (port 8010)
+cd backend
+pip3 install -r requirements.txt          # Ubuntu 24 : --break-system-packages --ignore-installed
+cp .env.exemple .env
+python3 -m alembic upgrade head
+python3 seed.py                           # admin@hiwar.app / hiwar2026!
+python3 -m uvicorn app.main:app --reload --port 8010
+
+# Frontend (port 8080, proxy /api → 8010)
+cd frontend
+npm install
+npm run dev
+```
+
+Tests : `cd backend && python3 -m pytest tests -q` — type-check/build front :
+`cd frontend && npm run build`.
+
+## Architecture
+
+```
+backend/app/
+  api/        routes FastAPI minces
+  services/   logique métier (errors.py → erreurs de domaine en français)
+  importers/  parseurs d'historique (JSON natif, CSV, export Slack)
+  models/     ORM SQLAlchemy 2
+  schemas/    contrats Pydantic v2
+  core/       config, sécurité JWT, utilitaires de dates
+frontend/src/
+  components/ ui/ (shadcn maison) + composants métier
+  pages/ hooks/ lib/ types/
+ops/          nginx (WebSocket), systemd, script de redéploiement
+```
+
+Modèle de données : [`backend/MODELE_DONNEES.md`](backend/MODELE_DONNEES.md).
+
+## Endpoints
+
+Tous les endpoints sont préfixés par `/api` et (sauf auth/health) exigent
+`Authorization: Bearer <jwt>`.
+
+| Méthode | Chemin | Description |
+|---|---|---|
+| GET | `/health` | Sonde de vie |
+| POST | `/auth/register` | Inscription (réclame un utilisateur importé de même email) → JWT |
+| POST | `/auth/login` | Connexion (form OAuth2 `username`/`password`) → JWT |
+| GET | `/auth/me` | Profil courant |
+| PATCH | `/auth/me` | Mise à jour du profil |
+| POST | `/auth/me/password` | Changement de mot de passe |

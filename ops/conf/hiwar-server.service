@@ -1,0 +1,24 @@
+[Unit]
+Description=Hiwar Server web APIs (FastAPI/uvicorn)
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/projects/hiwar/backend
+# UN SEUL worker : le gestionnaire de connexions WebSocket (temps réel) vit
+# en mémoire du processus. Plusieurs workers nécessiteront un bus pub/sub
+# (Redis) — voir backlog E8-6.
+ExecStart=/root/projects/hiwar/backend/hiwar-env/bin/python3 -m uvicorn app.main:app --host 127.0.0.1 --port 8010 --workers 1 --proxy-headers
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=hiwar-server
+
+# Configuration applicative (SECRET_KEY, uploads…) : backend/.env
+#   openssl rand -hex 32
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
